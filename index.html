@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>雙人對戰俄羅斯方塊</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background-color: #121218;
+  color: #ffffff;
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  margin: 0;
+  padding: 18px 10px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+h1 {
+  margin: 10px 0 5px;
+  letter-spacing: 2px;
+  color: #00f0ff;
+  text-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
+  text-align: center;
+}
+
+.subtitle {
+  color: #aaa;
+  font-size: 14px;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.arena {
+  display: flex;
+  gap: 30px;
+  align-items: flex-start;
+  justify-content: center;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.player-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: #1e1e2a;
+  padding: 15px 16px;
+  border-radius: 12px;
+  border: 2px solid #2e2e42;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+
+.player-title {
+  font-size: 20px;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+.p1-color { color: #ff4d6d; }
+.p2-color { color: #4cc9f0; }
+
+.score-board {
+  font-size: 16px;
+  margin-bottom: 10px;
+  color: #ffd166;
+}
+
+canvas {
+  display: block;
+  background-color: #0a0a0e;
+  border: 2px solid #444;
+  border-radius: 4px;
+  width: 240px;
+  height: 480px;
+  max-width: 100%;
+}
+
+.controls {
+  margin-top: 12px;
+  font-size: 13px;
+  color: #bbb;
+  line-height: 1.6;
+  text-align: center;
+  background: #14141d;
+  padding: 8px 12px;
+  border-radius: 6px;
+  width: 100%;
+}
+
+.key {
+  background: #333;
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: #fff;
+  font-family: monospace;
+  font-weight: bold;
+}
+
+.touch-controls {
+  display: none;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+  width: 100%;
+  margin-top: 10px;
+  touch-action: none;
+}
+
+.touch-controls button {
+  min-height: 42px;
+  padding: 8px 5px;
+  border-radius: 8px;
+  background: #343449;
+  color: #fff;
+  font-size: 17px;
+  box-shadow: none;
+  touch-action: none;
+}
+
+.touch-controls button:active {
+  background: #50506b;
+  transform: scale(.97);
+}
+
+.touch-controls .wide {
+  font-size: 13px;
+}
+
+#status-bar {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+#message {
+  font-size: 22px;
+  font-weight: bold;
+  color: #06d6a0;
+  min-height: 30px;
+}
+
+#start-btn {
+  padding: 10px 28px;
+  font-size: 16px;
+  font-weight: bold;
+  background: linear-gradient(135deg, #00f0ff, #0077ff);
+  color: #000;
+  border: none;
+  border-radius: 25px;
+  cursor: pointer;
+}
+
+#start-btn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 15px rgba(0, 240, 255, 0.6);
+}
+
+.note {
+  color: #888;
+  font-size: 12px;
+  margin-top: 8px;
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  body {
+    justify-content: flex-start;
+    padding-top: 12px;
+  }
+
+  .arena {
+    gap: 14px;
+  }
+
+  .player-box {
+    padding: 10px;
+    width: min(100%, 270px);
+  }
+
+  canvas {
+    width: min(240px, 100%);
+    height: auto;
+    aspect-ratio: 1 / 2;
+  }
+
+  .touch-controls {
+    display: grid;
+  }
+
+  .controls {
+    font-size: 12px;
+  }
+
+  #message {
+    font-size: 18px;
+  }
+}
+</style>
+
+</head>
+
+<body>
+
+<h1>TETRIS BATTLE</h1>
+
+<div class="subtitle">
+一次消除 2 行以上，就會從底部傳送「垃圾方塊」攻擊對手！
+</div>
+
+<div class="arena">
+
+  <!-- 玩家 1 -->
+  <div class="player-box">
+    <div class="player-title p1-color">PLAYER 1</div>
+
+    <div class="score-board">
+      分數: <span id="score1">0</span>
+    </div>
+
+    <canvas id="board1" width="240" height="480"></canvas>
+
+    <div class="controls">
+      移動：<span class="key">A</span>
+      <span class="key">D</span> ｜ 加速：
+      <span class="key">S</span><br>
+
+      旋轉：<span class="key">W</span> ｜
+      瞬間落下：<span class="key">Space</span>
+    </div>
+
+    <div class="touch-controls" data-player="1">
+      <button data-action="left">←</button>
+      <button data-action="rotate">↻</button>
+      <button data-action="right">→</button>
+      <button data-action="down" class="wide">加速下落</button>
+      <button data-action="hard" class="wide">瞬間落下</button>
+      <button data-action="down">↓</button>
+    </div>
+  </div>
+
+  <!-- 玩家 2 -->
+  <div class="player-box">
+    <div class="player-title p2-color">PLAYER 2</div>
+
+    <div class="score-board">
+      分數: <span id="score2">0</span>
+    </div>
+
+    <canvas id="board2" width="240" height="480"></canvas>
+
+    <div class="controls">
+      移動：<span class="key">←</span>
+      <span class="key">→</span> ｜ 加速：
+      <span class="key">↓</span><br>
+
+      旋轉：<span class="key">↑</span> ｜
+      瞬間落下：<span class="key">Enter</span>
+    </div>
+
+    <div class="touch-controls" data-player="2">
+      <button data-action="left">←</button>
+      <button data-action="rotate">↻</button>
+      <button data-action="right">→</button>
+      <button data-action="down" class="wide">加速下落</button>
+      <button data-action="hard" class="wide">瞬間落下</button>
+      <button data-action="down">↓</button>
+    </div>
+  </div>
+
+</div>
+
+<div id="status-bar">
+  <div id="message">點擊下方按鈕開始對戰</div>
+  <button id="start-btn" type="button">開始遊戲</button>
+</div>
+
+<div class="note">
+電腦使用鍵盤；手機可使用各玩家棋盤下方的觸控按鈕。
+</div>
+
+<script>
+'use strict';
+
+const COLS = 10;
+const ROWS = 20;
+const BLOCK_SIZE = 24;
+
+const COLORS = [
+  null,
+  '#00f0ff',
+  '#0051ff',
+  '#ff9e00',
+  '#ffd500',
+  '#00e676',
+  '#d500f9',
+  '#ff1744',
+  '#6c757d'
+];
+
+const SHAPES = [
+  [],
+  [[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],
+  [[2,0,0],[2,2,2],[0,0,0]],
+  [[0,0,3],[3,3,3],[0,0,0]],
+  [[4,4],[4,4]],
+  [[0,5,5],[5,5,0],[0,0,0]],
+  [[0,6,0],[6,6,6],[0,0,0]],
+  [[7,7,0],[0,7,7],[0,0,0]]
+];
+
+let isRunning = false;
+let lastTime = 0;
+let animId = null;
+let gameEnded = false;
+
+class TetrisPlayer {
+
+  constructor(canvasId, scoreId, name) {
+    this.canvas = document.getElementById(canvasId);
+    this.ctx = this.canvas.getContext('2d');
+    this.scoreEl = document.getElementById(scoreId);
+    this.name = name;
+    this.opponent = null;
+    this.reset();
+  }
+
+  reset() {
+    this.board = Array.from(
+      { length: ROWS },
+      () => Array(COLS).fill(0)
+    );
+
+    this.score = 0;
+    this.updateScore();
+
+    this.gameOver = false;
+    this.dropCounter = 0;
+    this.dropInterval = 800;
+    this.piece = null;
+
+    this.spawnPiece();
+  }
+
+  spawnPiece() {
+    if (this.gameOver || gameEnded) return;
+
+    const id = Math.floor(Math.random() * 7) + 1;
+
+    const matrix = SHAPES[id].map(
+      row => [...row]
+    );
+
+    this.piece = {
+      matrix,
+      x: Math.floor(COLS / 2) -
+         Math.floor(matrix[0].length / 2),
+      y: 0
+    };
+
+    if (this.collide()) {
+      this.gameOver = true;
+
+      endGame(
+        this.opponent ? this.opponent.name : '對手'
+      );
+    }
+  }
+
+  collide(offsetX = 0, offsetY = 0, matrix = this.piece.matrix) {
+
+    if (!this.piece) return true;
+
+    for (let y = 0; y < matrix.length; y++) {
+
+      for (let x = 0; x < matrix[y].length; x++) {
+
+        if (matrix[y][x] === 0) continue;
+
+        const newX = this.piece.x + x + offsetX;
+        const newY = this.piece.y + y + offsetY;
+
+        if (
+          newX < 0 ||
+          newX >= COLS ||
+          newY >= ROWS
+        ) {
+          return true;
+        }
+
+        if (
+          newY >= 0 &&
+          this.board[newY][newX] !== 0
+        ) {
+          return true;
+        }
+      }
+    }
+
+    return false;
+  }
+
+  merge() {
+
+    if (!this.piece) return;
+
+    for (let y = 0; y < this.piece.matrix.length; y++) {
+
+      for (let x = 0; x < this.piece.matrix[y].length; x++) {
+
+        const value = this.piece.matrix[y][x];
+
+        const boardY = this.piece.y + y;
+        const boardX = this.piece.x + x;
+
+        if (value !== 0) {
+
+          if (boardY < 0) {
+            this.gameOver = true;
+
+            endGame(
+              this.opponent ? this.opponent.name : '對手'
+            );
+
+            return;
+          }
+
+          this.board[boardY][boardX] = value;
+        }
+      }
+    }
+  }
+
+  rotate() {
+
+    if (!isRunning || this.gameOver || !this.piece) return;
+
+    const rotated = this.piece.matrix[0].map(
+      (_, i) =>
+        this.piece.matrix.map(
+          row => row[i]
+        ).reverse()
+    );
+
+    const originalX = this.piece.x;
+    const kicks = [0, -1, 1, -2, 2];
+
+    for (const kick of kicks) {
+
+      this.piece.x = originalX + kick;
+
+      if (!this.collide(0, 0, rotated)) {
+        this.piece.matrix = rotated;
+        return;
+      }
+    }
+
+    this.piece.x = originalX;
+  }
+
+  move(dir) {
+
+    if (!isRunning || this.gameOver || !this.piece) return;
+
+    if (!this.collide(dir, 0)) {
+      this.piece.x += dir;
+    }
+  }
+
+  drop() {
+
+    if (!isRunning || this.gameOver || !this.piece) return;
+
+    if (!this.collide(0, 1)) {
+
+      this.piece.y++;
+
+    } else {
+
+      this.merge();
+
+      if (!this.gameOver && isRunning) {
+
+        this.clearLines();
+
+        if (!this.gameOver && isRunning) {
+          this.spawnPiece();
+        }
+      }
+    }
+
+    this.dropCounter = 0;
+  }
+
+  hardDrop() {
+
+    if (!isRunning || this.gameOver || !this.piece) return;
+
+    while (!this.collide(0, 1)) {
+      this.piece.y++;
+    }
+
+    this.drop();
+  }
+
+  clearLines() {
+
+    let linesCleared = 0;
+
+    for (let y = ROWS - 1; y >= 0; y--) {
+
+      if (this.board[y].every(cell => cell !== 0)) {
+
+        this.board.splice(y, 1);
+
+        this.board.unshift(
+          Array(COLS).fill(0)
+        );
+
+        linesCleared++;
+        y++;
+      }
+    }
+
+    if (linesCleared > 0) {
+
+      this.score +=
+        linesCleared * 100 * linesCleared;
+
+      this.updateScore();
+
+      if (
+        linesCleared >= 2 &&
+        this.opponent &&
+        !this.opponent.gameOver &&
+        isRunning
+      ) {
+        this.opponent.receiveGarbage(
+          linesCleared - 1
+        );
+      }
+    }
+  }
+
+  receiveGarbage(lines) {
+
+    if (!isRunning || this.gameOver) return;
+
+    for (let i = 0; i < lines; i++) {
+
+      const removedRow = this.board.shift();
+
+      if (
+        removedRow &&
+        removedRow.some(cell => cell !== 0)
+      ) {
+
+        this.gameOver = true;
+
+        endGame(
+          this.opponent ? this.opponent.name : '對手'
+        );
+
+        return;
+      }
+
+      const garbageRow = Array(COLS).fill(8);
+
+      const hole = Math.floor(Math.random() * COLS);
+
+      garbageRow[hole] = 0;
+
+      this.board.push(garbageRow);
+    }
+  }
+
+  updateScore() {
+    this.scoreEl.textContent = this.score;
+  }
+
+  drawBlock(x, y, colorIndex) {
+
+    if (y < 0) return;
+
+    this.ctx.fillStyle = COLORS[colorIndex];
+
+    this.ctx.fillRect(
+      x * BLOCK_SIZE + 1,
+      y * BLOCK_SIZE + 1,
+      BLOCK_SIZE - 2,
+      BLOCK_SIZE - 2
+    );
+  }
+
+  draw() {
+
+    this.ctx.fillStyle = '#0a0a0e';
+
+    this.ctx.fillRect(
+      0,
+      0,
+      this.canvas.width,
+      this.canvas.height
+    );
+
+    this.ctx.strokeStyle = '#181822';
+
+    for (let r = 0; r < ROWS; r++) {
+
+      for (let c = 0; c < COLS; c++) {
+
+        this.ctx.strokeRect(
+          c * BLOCK_SIZE,
+          r * BLOCK_SIZE,
+          BLOCK_SIZE,
+          BLOCK_SIZE
+        );
+      }
+    }
+
+    this.board.forEach((row, y) => {
+
+      row.forEach((val, x) => {
+
+        if (val !== 0) {
+          this.drawBlock(x, y, val);
+        }
+      });
+    });
+
+    if (!this.gameOver && this.piece) {
+
+      this.piece.matrix.forEach((row, y) => {
+
+        row.forEach((val, x) => {
+
+          if (val !== 0) {
+
+            this.drawBlock(
+              this.piece.x + x,
+              this.piece.y + y,
+              val
+            );
+          }
+        });
+      });
+    }
+  }
+}
+const p1 = new TetrisPlayer(
+  'board1',
+  'score1',
+  'PLAYER 1'
+);
+
+const p2 = new TetrisPlayer(
+  'board2',
+  'score2',
+  'PLAYER 2'
+);
+
+p1.opponent = p2;
+p2.opponent = p1;
+
+
+// 開始遊戲
+function startGame() {
+
+  if (animId !== null) {
+    cancelAnimationFrame(animId);
+  }
+
+  isRunning = false;
+  gameEnded = false;
+
+  p1.reset();
+  p2.reset();
+
+  isRunning = true;
+
+  document.getElementById('message').textContent =
+    '對戰進行中！';
+
+  document.getElementById('start-btn').textContent =
+    '重新開始';
+
+  p1.draw();
+  p2.draw();
+
+  lastTime = performance.now();
+
+  animId = requestAnimationFrame(update);
+}
+
+
+// 結束遊戲
+function endGame(winnerName) {
+
+  if (gameEnded) return;
+
+  gameEnded = true;
+  isRunning = false;
+
+  if (animId !== null) {
+
+    cancelAnimationFrame(animId);
+    animId = null;
+  }
+
+  document.getElementById('message').textContent =
+    `🏆 ${winnerName} 獲勝！`;
+
+  p1.draw();
+  p2.draw();
+}
+
+
+// 遊戲更新
+function update(time = 0) {
+
+  if (!isRunning) return;
+
+  const deltaTime = Math.min(
+    time - lastTime,
+    100
+  );
+
+  lastTime = time;
+
+  for (const player of [p1, p2]) {
+
+    if (!isRunning) break;
+
+    if (!player.gameOver) {
+
+      player.dropCounter += deltaTime;
+
+      if (
+        player.dropCounter >= player.dropInterval
+      ) {
+        player.drop();
+      }
+    }
+
+    player.draw();
+  }
+
+  if (isRunning) {
+    animId = requestAnimationFrame(update);
+  }
+}
+
+
+// 執行操作
+function performAction(player, action) {
+
+  if (!isRunning || player.gameOver) return;
+
+  switch (action) {
+
+    case 'left':
+      player.move(-1);
+      break;
+
+    case 'right':
+      player.move(1);
+      break;
+
+    case 'down':
+      player.drop();
+      break;
+
+    case 'rotate':
+      player.rotate();
+      break;
+
+    case 'hard':
+      player.hardDrop();
+      break;
+  }
+
+  p1.draw();
+  p2.draw();
+}
+
+
+// 鍵盤操作
+document.addEventListener('keydown', event => {
+
+  if (!isRunning) return;
+
+  const preventCodes = [
+    'Space',
+    'ArrowUp',
+    'ArrowDown',
+    'ArrowLeft',
+    'ArrowRight',
+    'Enter'
+  ];
+
+  if (preventCodes.includes(event.code)) {
+    event.preventDefault();
+  }
+
+  switch (event.code) {
+
+    // 玩家 1
+    case 'KeyA':
+      performAction(p1, 'left');
+      break;
+
+    case 'KeyD':
+      performAction(p1, 'right');
+      break;
+
+    case 'KeyS':
+      performAction(p1, 'down');
+      break;
+
+    case 'KeyW':
+      performAction(p1, 'rotate');
+      break;
+
+    case 'Space':
+      performAction(p1, 'hard');
+      break;
+
+
+    // 玩家 2
+    case 'ArrowLeft':
+      performAction(p2, 'left');
+      break;
+
+    case 'ArrowRight':
+      performAction(p2, 'right');
+      break;
+
+    case 'ArrowDown':
+      performAction(p2, 'down');
+      break;
+
+    case 'ArrowUp':
+      performAction(p2, 'rotate');
+      break;
+
+    case 'Enter':
+      performAction(p2, 'hard');
+      break;
+  }
+});
+
+
+// 手機觸控操作
+let touchRepeatTimer = null;
+let activeTouchButton = null;
+
+function stopTouchRepeat() {
+
+  if (touchRepeatTimer !== null) {
+
+    clearInterval(touchRepeatTimer);
+
+    touchRepeatTimer = null;
+  }
+
+  activeTouchButton = null;
+}
+
+document.querySelectorAll(
+  '.touch-controls button'
+).forEach(button => {
+
+  button.addEventListener('pointerdown', event => {
+
+    event.preventDefault();
+
+    if (!isRunning) return;
+
+    const playerBox =
+      button.closest('.touch-controls');
+
+    const player =
+      playerBox.dataset.player === '1'
+        ? p1
+        : p2;
+
+    const action = button.dataset.action;
+
+    stopTouchRepeat();
+
+    activeTouchButton = button;
+
+    performAction(player, action);
+
+    if (
+      ['left', 'right', 'down'].includes(action)
+    ) {
+
+      touchRepeatTimer = setInterval(() => {
+
+        if (
+          activeTouchButton === button &&
+          isRunning
+        ) {
+          performAction(player, action);
+        }
+
+      }, 130);
+    }
+  });
+
+  button.addEventListener(
+    'pointerup',
+    stopTouchRepeat
+  );
+
+  button.addEventListener(
+    'pointercancel',
+    stopTouchRepeat
+  );
+
+  button.addEventListener(
+    'pointerleave',
+    stopTouchRepeat
+  );
+});
+
+document.addEventListener(
+  'pointerup',
+  stopTouchRepeat
+);
+
+document.addEventListener(
+  'visibilitychange',
+  () => {
+
+    lastTime = performance.now();
+
+    stopTouchRepeat();
+  }
+);
+
+
+// 開始按鈕
+document.getElementById('start-btn')
+  .addEventListener('click', startGame);
+
+
+// 初始畫面
+p1.draw();
+p2.draw();
+
+</script>
+</body>
+</html>
