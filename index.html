@@ -841,8 +841,8 @@ function checkGameEnd() {
       title.textContent = '挑戰結束！';
 
       desc.textContent =
-        模式：${currentMode === 'single_rising' ? '單人高壓上升' : '單人經典'}\n +
-        `最終分數：${players[0].score} 分｜消除行數：${players[0].lines} 行`;
+  模式：${currentMode === 'single_rising' ? '單人高壓上升' : '單人經典'}\n +
+  `最終分數：${players[0].score} 分｜消除行數：${players[0].lines} 行`;
 
       modal.classList.add('show');
     }
