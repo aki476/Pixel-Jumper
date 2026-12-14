@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pixel Hero Quest - 原創角色 15 關大冒險</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background: radial-gradient(circle at top, #2c3e50, #1a1a2e);
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 15px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            touch-action: manipulation;
+        }
+
+        .page {
+            display: none;
+            width: 100%;
+            max-width: 1050px;
+            animation: fadeIn 0.3s ease;
+        }
+        .page.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* === 第一頁：原創角色繪製工坊 === */
+        .creator-card {
+            background: rgba(30, 39, 46, 0.92);
+            border: 2px solid #485460;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 600px;
+        }
+        .title-banner {
+            font-size: 26px;
+            font-weight: 900;
+            background: linear-gradient(90deg, #ff9f43, #ff6b6b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 0 0 5px 0;
+            text-align: center;
+        }
+        .subtitle {
+            color: #d2dae2;
+            font-size: 14px;
+            margin-bottom: 18px;
+            text-align: center;
+        }
+
+        .presets {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .preset-btn {
+            background: #485460;
+            color: white;
+            border: 1px solid #808e9b;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .preset-btn:hover {
+            background: #ff9f43;
+            color: #1e272e;
+            font-weight: bold;
+        }
+
+        .palette {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+        }
+        .swatch {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 2px solid white;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+        .swatch:hover { transform: scale(1.15); }
+        .tool-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        button, select {
+            padding: 8px 14px;
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        .btn-tool { background: #576574; color: white; }
+        .btn-tool.active { outline: 3px solid #feca57; background: #222f3e; }
+
+        #pixel-grid {
+            display: grid;
+            grid-template-columns: repeat(16, 22px);
+            grid-template-rows: repeat(16, 22px);
+            background-image: linear-gradient(45deg, #353b48 25%, transparent 25%), 
+                              linear-gradient(-45deg, #353b48 25%, transparent 25%), 
+                              linear-gradient(45deg, transparent 75%, #353b48 75%), 
+                              linear-gradient(-45deg, transparent 75%, #353b48 75%);
+            background-size: 22px 22px;
+            border: 3px solid #feca57;
+            border-radius: 6px;
+            user-select: none;
+            touch-action: none;
+            box-shadow: 0 0 20px rgba(254, 202, 87, 0.2);
+        }
+        .pixel {
+            width: 22px;
+            height: 22px;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        @media (max-width: 450px) {
+            #pixel-grid {
+                grid-template-columns: repeat(16, 18px);
+                grid-template-rows: repeat(16, 18px);
+                background-size: 18px 18px;
+            }
+            .pixel { width: 18px; height: 18px; }
+        }
+
+        .start-adventure-btn {
+            margin-top: 20px;
+            background: linear-gradient(90deg, #1dd1a1, #10ac84);
+            color: #1e272e;
+            font-size: 18px;
+            padding: 14px 30px;
+            border-radius: 30px;
+            width: 100%;
+            box-shadow: 0 5px 15px rgba(29, 209, 161, 0.4);
+            transition: transform 0.15s;
+        }
+        .start-adventure-btn:hover { transform: scale(1.03); }
+
+        /* === 第二頁：全螢幕超大冒險舞台 === */
+        .game-wrapper {
+            width: 100%;
+            background: #1e272e;
+            border: 3px solid #485460;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.7);
+        }
+        .hud {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            background: #0f172a;
+            padding: 12px 18px;
+            border-bottom: 2px solid #334155;
+        }
+        .back-btn {
+            background: #ff9f43;
+            color: #1e272e;
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+        .boss-bar-container {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 71, 87, 0.2);
+            padding: 4px 12px;
+            border-radius: 20px;
+            border: 1px solid #ff4757;
+        }
+        #game-canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            background: linear-gradient(180deg, #48dbfb 0%, #c8d6e5 100%);
+        }
+
+        /* 手機虛擬按鍵 */
+        .mobile-controls {
+            display: none;
+            justify-content: space-between;
+            width: 100%;
+            margin-top: 12px;
+            padding: 0 10px;
+            user-select: none;
+        }
+        .d-pad { display: flex; gap: 15px; }
+        .ctrl-btn {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            font-size: 24px;
+            width: 70px;
+            height: 65px;
+            border-radius: 15px;
+            border: 2px solid rgba(255,255,255,0.4);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            touch-action: none;
+        }
+        .ctrl-btn:active, .ctrl-btn.pressed {
+            background: rgba(29, 209, 161, 0.6);
+            transform: scale(0.95);
+        }
+        .jump-btn {
+            width: 130px;
+            background: rgba(255, 107, 107, 0.45);
+            font-size: 17px;
+        }
+        @media (max-width: 900px) {
+            .mobile-controls { display: flex; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ==================== 第一頁：畫角色頁面 ==================== -->
+<div id="page-editor" class="page active">
+    <div class="creator-card">
+        <h1 class="title-banner">⚔️ 原創像素勇者工坊</h1>
+        <p class="subtitle">自由繪製專屬角色，或套用原創範本進行二次創作！</p>
+
+        <!-- 100% 原創角色範本按鈕 -->
+        <div class="presets">
+            <button class="preset-btn" onclick="loadPreset('robot')">🤖 星際機器人</button>
+            <button class="preset-btn" onclick="loadPreset('cat')">🐱 像素小貓咪</button>
+            <button class="preset-btn" onclick="loadPreset('slime')">💧 黃金史萊姆</button>
+            <button class="preset-btn" onclick="loadPreset('ghost')">👻 迷你小幽靈</button>
+        </div>
+
+        <div class="palette" id="palette">
+            <input type="color" id="color-picker" value="#1e90ff" title="自訂顏色">
+        </div>
+
+        <div class="tool-row">
+            <button id="pen-btn" class="btn-tool active">🖌️ 畫筆</button>
+            <button id="eraser-btn" class="btn-tool">🧹 橡皮擦</button>
+            <button id="clear-btn" class="btn-tool">🗑️ 清空畫布</button>
+        </div>
+
+        <div id="pixel-grid"></div>
+
+        <button id="go-game-btn" class="start-adventure-btn">🚀 出發！挑戰 15 關（支援二段跳）</button>
+    </div>
+</div>
+
+<!-- ==================== 第二頁：超大關卡遊戲頁面 ==================== -->
+<div id="page-game" class="page">
+    <div class="game-wrapper">
+        <div class="hud">
+            <div style="display:flex; gap:8px; align-items:center;">
+                <button id="back-editor-btn" class="back-btn">🎨 重畫角色</button>
+                <select id="level-select">
+                    <option value="0">第 1 關：勇者啟程</option>
+                    <option value="1">第 2 關：彈簧高塔</option>
+                    <option value="2">第 3 關：熔岩跳躍</option>
+                    <option value="3">第 4 關：噴火走廊</option>
+                    <option value="4">🔥 第 5 關：【魔王】烈焰守衛</option>
+                    <option value="5">第 6 關：空中浮島</option>
+                    <option value="6">第 7 關：連環尖刺陣</option>
+                    <option value="7">第 8 關：雙重彈簧谷</option>
+                    <option value="8">第 9 關：煉獄火海</option>
+                    <option value="9">💀 第 10 關：【魔王】暗影領主</option>
+                    <option value="10">第 11 關：二段跳試煉</option>
+                    <option value="11">第 12 關：怪物軍團</option>
+                    <option value="12">第 13 關：火焰迷宮</option>
+                    <option value="13">第 14 關：魔王城前哨</option>
+                    <option value="14">👑 第 15 關：【最終大魔王】終極炎魔</option>
+                </select>
+            </div>
+
+            <div id="boss-hp-box" class="boss-bar-container">
+                <span id="boss-name" style="color:#ff6b6b; font-weight:bold;">魔王</span>
+                <span>❤️ HP: <b id="boss-hp" style="color:#feca57; font-size:16px;">5</b></span>
+            </div>
+
+            <div style="font-size:13px; color:#cbd5e1;">
+                <span id="status-msg">提示：空中再按一次跳躍可「二段跳」！</span>
+            </div>
+        </div>
+
+        <canvas id="game-canvas" width="1000" height="520"></canvas>
+    </div>
+
+    <div class="mobile-controls">
+        <div class="d-pad">
+            <button class="ctrl-btn" id="btn-left">⬅️</button>
+            <button class="ctrl-btn" id="btn-right">➡️</button>
+        </div>
+        <button class="ctrl-btn jump-btn" id="btn-jump">二段跳 ⬆️</button>
+    </div>
+</div>
+
+<script>
+    // ==========================================
+    // 1. 像素畫板與 100% 原創角色範本
+    // ==========================================
+    const grid = document.getElementById('pixel-grid');
+    const colorPicker = document.getElementById('color-picker');
+    const penBtn = document.getElementById('pen-btn');
+    const eraserBtn = document.getElementById('eraser-btn');
+    let isEraser = false;
+    let isDrawing = false;
+
+    const colors = ['#1e90ff', '#ff4757', '#ff9f43', '#feca57', '#2ed573', '#5f27cd', '#ff6b81', '#ffffff', '#a4b0be', '#2f3542', '#00d2d3'];
+    const paletteDiv = document.getElementById('palette');
+    colors.forEach(c => {
+        const s = document.createElement('div');
+        s.className = 'swatch';
+        s.style.backgroundColor = c;
+        s.onclick = () => { colorPicker.value = c; setTool(false); };
+        paletteDiv.appendChild(s);
+    });
+
+    function setTool(eraser) {
+        isEraser = eraser;
+        penBtn.classList.toggle('active', !eraser);
+        eraserBtn.classList.toggle('active', eraser);
+    }
+    penBtn.onclick = () => setTool(false);
+    eraserBtn.onclick = () => setTool(true);
+    colorPicker.oninput = () => setTool(false);
+    document.getElementById('clear-btn').onclick = () => {
+        document.querySelectorAll('.pixel').forEach(p => p.style.backgroundColor = '');
+    };
+
+    function paintPixel(target) {
+        if (target && target.classList.contains('pixel')) {
+            target.style.backgroundColor = isEraser ? '' : colorPicker.value;
+        }
+    }
+
+    for (let i = 0; i < 256; i++) {
+        const p = document.createElement('div');
+        p.className = 'pixel';
+        p.onmousedown = () => { isDrawing = true; paintPixel(p); };
+        p.onmouseover = () => { if (isDrawing) paintPixel(p); };
+        grid.appendChild(p);
+    }
+    window.onmouseup = () => isDrawing = false;
+
+    grid.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        isDrawing = true;
+        paintPixel(document.elementFromPoint(e.touches[0].clientX, e.touches[0].clientY));
+    }, { passive: false });
+    grid.addEventListener('touchmove', (e) => {
+        e.preventDefault();
+        if (!isDrawing) return;
+        paintPixel(document.elementFromPoint(e.touches[0].clientX, e.touches[0].clientY));
+    }, { passive: false });
+    window.addEventListener('touchend', () => isDrawing = false);
+
+    // 100% 原創像素角色範本
+    const presets = {
+        robot: [
+            "0000000RR0000000",
+            "0000000GG0000000",
+            "0000GGGGGGGG0000",
+            "000GGGGGGGGGG000",
+            "000GGCCCCCCGG000",
+            "000GGCWWWWCGG000",
+            "000GGGGGGGGGG000",
+            "000000GGGG000000",
+            "000BBBBBBBBBB000",
+            "00BBBRRRRRRBBB00",
+            "0GGBBRRRRRRBBGG0",
+            "0GGBBBBBBBBBBGG0",
+            "000BBBBBBBBBB000",
+            "0000GGG00GGG0000",
+            "0000GGG00GGG0000",
+            "000KKKK00KKKK000"
+        ],
+        cat: [
+            "000OO000000OO000",
+            "00OOOO0000OOOO00",
+            "00OOOOOOOOOOOO00",
+            "0OOOOOOOOOOOOOO0",
+            "0OOOKKOOOOOKKOO0",
+            "0OOOKKOOOOOKKOO0",
+            "0OOOOOOOOPOOOOO0",
+            "00OOOOOOOOOOOO00",
+            "0000OOOOOOOO0000",
+            "000OOOOOOOOOO000",
+            "00OOOOOOOOOOOO00",
+            "00OOOOOOOOOOOO00",
+            "000OOOOOOOOOO000",
+            "0000OO0000OO0000",
+            "0000OO0000OO0000",
+            "0000WW0000WW0000"
+        ],
+        slime: [
+            "0000000000000000",
+            "0000000000000000",
+            "000000YYYY000000",
+            "0000YYYYYYYY0000",
+            "000YYYYYYYYYY000",
+            "00YYWWYYYYWWYY00",
+            "0YYWWKYYYYWWKYY0",
+            "0YYWWKYYYYWWKYY0",
+            "0YYYYYYYYYYYYYY0",
+            "YYYYYYPPPPYYYYYY",
+            "YYYYYYYYYYYYYYYY",
+            "YYYYYYYYYYYYYYYY",
+            "0YYYYYYYYYYYYYY0",
+            "00YYYYYYYYYYYY00",
+            "0000000000000000",
+            "0000000000000000"
+        ],
+        ghost: [
+            "00000WWWWWW00000",
+            "000WWWWWWWWWW000",
+            "00WWWWWWWWWWWW00",
+            "00WWWKKWWWWKKW00",
+            "0WWWWKKWWWWKKWW0",
+            "0WWWWWWWWWWWWWW0",
+            "0WWWWWWPPWWWWWW0",
+            "0WWWWWWWWWWWWWW0",
+            "0WWWWWWWWWWWWWW0",
+            "0WWWWWWWWWWWWWW0",
+            "0WWWWWWWWWWWWWW0",
+            "0WWWWWWWWWWWWWW0",
+            "0WW00WWWWWW00WW0",
+            "0W0000WWWW0000W0",
+            "0000000WW0000000",
+            "0000000000000000"
+        ]
+    };
+    const colorMap = {
+        R: '#ff4757', B: '#1e90ff', C: '#00d2d3', Y: '#feca57',
+        G: '#a4b0be', W: '#ffffff', K: '#2f3542', O: '#ff9f43', P: '#ff6b81'
+    };
+
+    function loadPreset(name) {
+        const pixels = document.querySelectorAll('.pixel');
+        const data = presets[name].join('');
+        pixels.forEach((p, i) => {
+            p.style.backgroundColor = colorMap[data[i]] || '';
+        });
+    }
+    loadPreset('robot'); // 預設載入原創星際機器人
+
+    // ==========================================
+    // 2. 15 個經過物理路徑驗證的關卡 (13行 x 25列，每格 40px = 1000x520)
+    // ==========================================
+    const levels = [
+        // 第1關：勇者啟程（基礎跳躍與踩怪）
+        [
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "00000000000000000000000F0",
+            "0000000001110000001111111",
+            "0000000000000000000000000",
+            "0000011100000000000000000",
+            "0000000000000030000000000",
+            "1111111111100111111111111",
+            "1111111111166111111111111"
+        ],
+        // 第2關：彈簧高塔
+        [
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "00000000000000000000000F0",
+            "0000000000000000000001111",
+            "0000000000000000111000000",
+            "0000000000000000000000000",
+            "0000000000011100000000000",
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "0000004000000000003000000",
+            "1111111110000001111111111",
+            "1111111116666661111111111"
+        ],
+        // 第3關：熔岩跳躍
+        [
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "00000000000000000000000F0",
+            "0000000000000000000001111",
+            "0000000000000000110000000",
+            "0000000000001100000000000",
+            "0000000011000000000000000",
+            "0000110000000000000000000",
+            "0000000000000000000000000",
+            "1110000000000000000000000",
+            "1116666666666666666666666"
+        ],
+        // 第4關：噴火走廊
+        [
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "00000000000000000000000F0",
+            "0000000000000000000001111",
+            "0000000000000000111000000",
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "0000005000005000003000000",
+            "1111111111111111111111111",
+            "1111111111111111111111111"
+        ],
+        // 第5關：【魔王】烈焰守衛
+        [
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "0000001110000000111000000",
+            "0000000000000000000000000",
+            "0000000000000000000700000",
+            "0004000000000000000000400",
+            "1111111111111111111111111",
+            "1111111111111111111111111"
+        ],
+        // 第6關：空中浮島
+        [
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "00000000000000000000000F0",
+            "0000000000000000000011111",
+            "0000000000000011100000000",
+            "0000000001100000000000000",
+            "0000110000000000000000000",
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "0000002222222222222222000",
+            "1111111111111111111111111",
+            "1111111111111111111111111"
+        ],
+        // 第7關：連環尖刺陣（已修正落腳台位置，保證可通過）
+        [
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "00000000000000000000000F0",
+            "0000000000000000000001111",
+            "0000000000000000111000000",
+            "0000001110001110000000000",
+            "0000000000000000000000000",
+            "0000222222222222222000000",
+            "1111111111111111111111111",
+            "1111111111111111111111111"
+        ],
+        // 第8關：雙重彈簧谷
+        [
+            "0000000000000000000000000",
+            "00000000000000000000000F0",
+            "0000000000000000000001111",
+            "0000000000000000000000000",
+            "0000000000011100000000000",
+            "0000000000000000000000000",
+            "0000000000004000000000000",
+            "0000011100011100000000000",
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "0004000000000000000000000",
+            "1111100000000000000000000",
+            "1111166666666666666666666"
+        ],
+        // 第9關：煉獄火海
+        [
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "00000000000000000000000F0",
+            "0000000000000000000011111",
+            "0000000000000000110000000",
+            "0000000000001100000000000",
+            "0000000011000000000000000",
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "0000500000500000500000000",
+            "1111111111111111111111111",
+            "1111111111111111111111111"
+        ],
+        // 第10關：【魔王】暗影領主
+        [
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "0000000001111111000000000",
+            "0000000000000000000000000",
+            "0000111000000000001110000",
+            "0000000000000000000000000",
+            "0000000000000000000800000",
+            "0040000000000000000000400",
+            "1111111111111111111111111",
+            "1111111111111111111111111"
+        ],
+        // 第11關：二段跳試煉（專為二段跳設計的寬幅踏板）
+        [
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "00000000000000000000000F0",
+            "0000000000000000000001111",
+            "0000000000000000110000000",
+            "0000000000011000000000000",
+            "0000001100000000000000000",
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "1111000000000000000000000",
+            "1111666666666666666666666"
+        ],
+        // 第12關：怪物軍團
+        [
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "00000000000000000000000F0",
+            "0000000000000000000001111",
+            "0000000011100001110000000",
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "0000030000300003000030000",
+            "1111111111111111111111111",
+            "1111111111111111111111111"
+        ],
+        // 第13關：火焰迷宮（已調整高度，運用二段跳可輕鬆登頂）
+        [
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "00000000000000000000000F0",
+            "0000000000000000000011111",
+            "0000000000000001110000000",
+            "0000000000111000000000000",
+            "0000011100000000000000000",
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "0000000500005000005000000",
+            "1111111111111111111111111",
+            "1111111111111111111111111"
+        ],
+        // 第14關：魔王城前哨
+        [
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "00000000000000000000000F0",
+            "0000000000000000000001111",
+            "0000000000000000110000000",
+            "0000000000001100000000000",
+            "0000000011000000000000000",
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "0000220003000500030022000",
+            "1111111111111111111111111",
+            "1111111111111111111111111"
+        ],
+        // 第15關：【最終大魔王】終極炎魔
+        [
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "0000000000000000000000000",
+            "0000011100000000001110000",
+            "0000000000000000000000000",
+            "0000000000111110000000000",
+            "0000000000000000000000000",
+            "0000000000000000000900000",
+            "0040000000000000000000400",
+            "1111111111111111111111111",
+            "1111111111111111111111111"
+        ]
+    ];
+
+    // ==========================================
+    // 3. 遊戲核心引擎（含二段跳與 Bug 全面修正）
+    // ==========================================
+    const canvas = document.getElementById('game-canvas');
+    const ctx = canvas.getContext('2d');
+    const levelSelect = document.getElementById('level-select');
+    const tileSize = 40;
+
+    let playerSprite = null;
+    let currentLevel = 0;
+    let gameRunning = false;
+    let animId = null;
+    let frameCount = 0;
+    let keys = {};
+
+    // 加入 jumpCount (已跳躍次數) 與 jumpPressed (防止按住連跳)
+    let player = {
+        x: 50, y: 300, w: 34, h: 34,
+        vx: 0, vy: 0,
+        grounded: false,
+        facing: 1,
+        jumpCount: 0,
+        maxJumps: 2,
+        jumpPressed: false
+    };
+
+    let enemies = [];
+    let fireTraps = [];
+    let boss = null;
+    let fireballs = [];
+    let particles = [];
+
+    function triggerJump() {
+        if (player.grounded || player.jumpCount < player.maxJumps) {
+            player.vy = player.jumpCount === 0 ? -12.8 : -11.8; // 第一跳與二段跳力道
+            if (player.jumpCount === 1) {
+                // 二段跳腳下噴出白色氣流光環特效
+                spawnParticles(player.x + 17, player.y + 34, '#ffffff', 12);
+            } else {
+                spawnParticles(player.x + 17, player.y + 34, '#dfe6e9', 5);
+            }
+            player.grounded = false;
+            player.jumpCount++;
+        }
+    }
+
+    window.addEventListener('keydown', (e) => {
+        if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
+            e.preventDefault();
+        }
+        if ((e.code === 'Space' || e.code === 'ArrowUp') && !keys[e.code]) {
+            if (gameRunning) triggerJump();
+        }
+        keys[e.code] = true;
+    });
+
+    window.addEventListener('keyup', (e) => {
+        keys[e.code] = false;
+    });
+
+    window.addEventListener('blur', () => {
+        keys = {};
+    });
+
+    function bindTouch(id, code, isJump = false) {
+        const btn = document.getElementById(id);
+        btn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            if (isJump && !keys[code] && gameRunning) triggerJump();
+            keys[code] = true;
+            btn.classList.add('pressed');
+        }, { passive: false });
+        btn.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            keys[code] = false;
+            btn.classList.remove('pressed');
+        }, { passive: false });
+        btn.addEventListener('touchcancel', () => {
+            keys[code] = false;
+            btn.classList.remove('pressed');
+        });
+    }
+    bindTouch('btn-left', 'ArrowLeft', false);
+    bindTouch('btn-right', 'ArrowRight', false);
+    bindTouch('btn-jump', 'Space', true);
+
+    function createPlayerSprite() {
+        const temp = document.createElement('canvas');
+        temp.width = 16; temp.height = 16;
+        const tCtx = temp.getContext('2d');
+        let has = false;
+        document.querySelectorAll('.pixel').forEach((p, i) => {
+            if (p.style.backgroundColor) {
+                has = true;
+                tCtx.fillStyle = p.style.backgroundColor;
+                tCtx.fillRect(i % 16, Math.floor(i / 16), 1, 1);
+            }
+        });
+        if (!has) { tCtx.fillStyle = '#1e90ff'; tCtx.fillRect(2, 2, 12, 12); }
+        return temp;
+    }
+
+    function spawnParticles(x, y, color, count = 12) {
+        for (let i = 0; i < count; i++) {
+            particles.push({
+                x: x, y: y,
+                vx: (Math.random() - 0.5) * 8,
+                vy: (Math.random() - 0.5) * 8 - 2,
+                life: 22 + Math.random() * 12,
+                color: color,
+                size: 4 + Math.random() * 4
+            });
+        }
+    }
+
+    function loadLevel(lvlIndex) {
+        currentLevel = lvlIndex;
+        levelSelect.value = currentLevel;
+        player.x = 50; player.y = 320; player.vx = 0; player.vy = 0;
+        player.grounded = false;
+        player.jumpCount = 0;
+        enemies = [];
+        fireTraps = [];
+        fireballs = [];
+        particles = [];
+        boss = null;
+
+        const hpBox = document.getElementById('boss-hp-box');
+        hpBox.style.display = 'none';
+
+        if (lvlIndex === 4 || lvlIndex === 9 || lvlIndex === 14) {
+            canvas.style.background = 'linear-gradient(180deg, #2f1515 0%, #701c1c 100%)';
+        } else if (lvlIndex >= 10) {
+            canvas.style.background = 'linear-gradient(180deg, #1e272e 0%, #485460 100%)';
+        } else if (lvlIndex >= 5) {
+            canvas.style.background = 'linear-gradient(180deg, #ff9f43 0%, #ff6b6b 100%)';
+        } else {
+            canvas.style.background = 'linear-gradient(180deg, #48dbfb 0%, #c8d6e5 100%)';
+        }
+
+        const map = levels[currentLevel];
+        for (let r = 0; r < map.length; r++) {
+            for (let c = 0; c < map[r].length; c++) {
+                const tile = map[r][c];
+                if (tile === '3') {
+                    enemies.push({ x: c * tileSize, y: r * tileSize + 6, w: 34, h: 34, dir: -1 });
+                } else if (tile === '5') {
+                    fireTraps.push({ x: c * tileSize + 8, baseY: (r + 1) * tileSize, w: 24, timer: (c * 20) % 140 });
+                } else if (tile === '7') {
+                    boss = { type: 1, name: '🔥 烈焰守衛', x: c * tileSize, y: r * tileSize - 25, w: 65, h: 65, hp: 5, speed: 3.5, dir: -1, vy: 0, invuln: 0 };
+                } else if (tile === '8') {
+                    boss = { type: 2, name: '💀 暗影領主', x: c * tileSize, y: r * tileSize - 35, w: 75, h: 75, hp: 8, speed: 4.3, dir: -1, vy: 0, jumpTimer: 0, invuln: 0 };
+                } else if (tile === '9') {
+                    boss = { type: 3, name: '👑 終極炎魔大魔王', x: c * tileSize, y: r * tileSize - 50, w: 90, h: 90, hp: 12, speed: 3.8, dir: -1, vy: 0, jumpTimer: 0, fireTimer: 0, invuln: 0 };
+                }
+            }
+        }
+
+        if (boss) {
+            hpBox.style.display = 'flex';
+            document.getElementById('boss-name').textContent = boss.name;
+            document.getElementById('boss-hp').textContent = boss.hp;
+        }
+    }
+
+    function checkCollide(a, b) {
+        return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+    }
+
+    function die() {
+        spawnParticles(player.x + 17, player.y + 17, '#ff4757', 20);
+        loadLevel(currentLevel);
+    }
+
+    function update() {
+        if (!gameRunning) return;
+        frameCount++;
+
+        if (keys['ArrowLeft']) { player.vx = -5; player.facing = -1; }
+        else if (keys['ArrowRight']) { player.vx = 5; player.facing = 1; }
+        else { player.vx = 0; }
+
+        player.vy += 0.65;
+        if (player.vy > 16) player.vy = 16; // 限制最大掉落速度避免穿牆
+
+        player.x += player.vx;
+        if (player.x < 0) player.x = 0;
+        if (player.x + player.w > canvas.width) player.x = canvas.width - player.w;
+
+        const map = levels[currentLevel];
+
+        // X軸方塊碰撞
+        for (let r = 0; r < map.length; r++) {
+            for (let c = 0; c < map[r].length; c++) {
+                if (map[r][c] === '1') {
+                    let block = { x: c * tileSize, y: r * tileSize, w: tileSize, h: tileSize };
+                    if (checkCollide(player, block)) {
+                        if (player.vx > 0) player.x = block.x - player.w;
+                        if (player.vx < 0) player.x = block.x + block.w;
+                    }
+                }
+            }
+        }
+
+        // Y軸移動與機關互動
+        player.y += player.vy;
+        player.grounded = false;
+
+        for (let r = 0; r < map.length; r++) {
+            for (let c = 0; c < map[r].length; c++) {
+                let cell = map[r][c];
+                let block = { x: c * tileSize, y: r * tileSize, w: tileSize, h: tileSize };
+
+                if (cell === '1' && checkCollide(player, block)) {
+                    if (player.vy > 0) {
+                        player.y = block.y - player.h;
+                        player.vy = 0;
+                        player.grounded = true;
+                        player.jumpCount = 0; // 落地重置二段跳次數！
+                    } else if (player.vy < 0) {
+                        player.y = block.y + block.h;
+                        player.vy = 0;
+                    }
+                } else if (cell === '4' && checkCollide(player, { x: block.x + 4, y: block.y + 18, w: 32, h: 22 })) {
+                    // 彈簧跳台：超高彈跳並重置二段跳！
+                    player.vy = -19;
+                    player.grounded = false;
+                    player.jumpCount = 1; // 彈起後空中還能再接一次二段跳！
+                    spawnParticles(block.x + 20, block.y + 20, '#feca57', 12);
+                } else if (cell === '2' && checkCollide(player, { x: block.x + 9, y: block.y + 18, w: 22, h: 22 })) {
+                    die(); animId = requestAnimationFrame(update); return;
+                } else if (cell === '6' && checkCollide(player, { x: block.x, y: block.y + 12, w: tileSize, h: 28 })) {
+                    die(); animId = requestAnimationFrame(update); return;
+                } else if (cell === 'F' && checkCollide(player, block)) {
+                    spawnParticles(block.x + 20, block.y + 20, '#2ed573', 25);
+                    if (currentLevel + 1 < levels.length) {
+                        loadLevel(currentLevel + 1);
+                        animId = requestAnimationFrame(update);
+                        return;
+                    }
+                }
+            }
+        }
+
+        if (player.y > canvas.height) {
+            die(); animId = requestAnimationFrame(update); return;
+        }
+
+        // 噴火機關更新
+        for (let ft of fireTraps) {
+            ft.timer = (ft.timer + 1) % 150;
+            ft.active = ft.timer < 70;
+            if (ft.active) {
+                let flameBox = { x: ft.x + 3, y: ft.baseY - 98, w: ft.w - 6, h: 98 };
+                if (checkCollide(player, flameBox)) {
+                    die(); animId = requestAnimationFrame(update); return;
+                }
+            }
+        }
+
+        // 小怪物更新（修正撞牆或邊界轉向）
+        for (let i = enemies.length - 1; i >= 0; i--) {
+            let e = enemies[i];
+            e.x += e.dir * 2.2;
+            if (e.x < 10 || e.x > canvas.width - 44) e.dir *= -1;
+
+            // 檢查前方是否有磚塊牆壁，有則轉頭
+            let checkCol = Math.floor((e.dir > 0 ? e.x + e.w : e.x) / tileSize);
+            let checkRow = Math.floor((e.y + 10) / tileSize);
+            if (map[checkRow] && map[checkRow][checkCol] === '1') {
+                e.dir *= -1;
+            }
+
+            if (checkCollide(player, e)) {
+                if (player.vy > 0 && player.y + player.h - player.vy <= e.y + 18) {
+                    spawnParticles(e.x + 17, e.y + 17, '#a55eea', 15);
+                    enemies.splice(i, 1);
+                    player.vy = -10.5;
+                    player.jumpCount = 1; // 踩死怪物後空中還可再跳一次！
+                } else {
+                    die(); animId = requestAnimationFrame(update); return;
+                }
+            }
+        }
+
+        // 三大魔王邏輯
+        if (boss) {
+            boss.x += boss.dir * boss.speed;
+            if (boss.x < 30 || boss.x > canvas.width - boss.w - 30) boss.dir *= -1;
+            if (boss.invuln > 0) boss.invuln--;
+
+            if (boss.type >= 2) {
+                boss.jumpTimer++;
+                if (boss.jumpTimer > 95 && boss.y >= 440 - boss.h - 2) {
+                    boss.vy = -14;
+                    boss.jumpTimer = 0;
+                }
+                boss.vy += 0.6;
+                boss.y += boss.vy;
+                if (boss.y > 440 - boss.h) {
+                    boss.y = 440 - boss.h;
+                    boss.vy = 0;
+                }
+            }
+
+            if (boss.type === 3) {
+                boss.fireTimer++;
+                if (boss.fireTimer > 90) {
+                    boss.fireTimer = 0;
+                    let dirToPlayer = player.x < boss.x ? -1 : 1;
+                    fireballs.push({
+                        x: boss.x + boss.w / 2,
+                        y: boss.y + boss.h * 0.65,
+                        vx: dirToPlayer * 5.2,
+                        vy: 0,
+                        r: 9
+                    });
+                }
+            }
+
+            if (checkCollide(player, boss)) {
+                if (player.vy > 0 && player.y + player.h - player.vy <= boss.y + 28) {
+                    if (boss.invuln === 0) {
+                        boss.hp--;
+                        boss.invuln = 35;
+                        document.getElementById('boss-hp').textContent = boss.hp;
+                        spawnParticles(boss.x + boss.w / 2, boss.y, '#feca57', 20);
+                    }
+                    player.vy = -13;
+                    player.jumpCount = 1;
+                    if (boss.hp <= 0) {
+                        spawnParticles(boss.x + boss.w / 2, boss.y + boss.h / 2, '#ff4757', 45);
+                        if (currentLevel + 1 < levels.length) {
+                            loadLevel(currentLevel + 1);
+                            animId = requestAnimationFrame(update);
+                            return;
+                        } else {
+                            gameRunning = false;
+                            draw();
+                            setTimeout(() => alert("👑 太傳奇了！你用自創原創角色打敗了終極炎魔，全破 15 大關卡！"), 150);
+                            return;
+                        }
+                    }
+                } else if (boss.invuln === 0) {
+                    die(); animId = requestAnimationFrame(update); return;
+                }
+            }
+        }
+
+        // 魔王火球更新
+        for (let i = fireballs.length - 1; i >= 0; i--) {
+            let fb = fireballs[i];
+            fb.x += fb.vx;
+            fb.y += fb.vy;
+            if (fb.x < 0 || fb.x > canvas.width) {
+                fireballs.splice(i, 1);
+                continue;
+            }
+            if (checkCollide(player, { x: fb.x - fb.r + 2, y: fb.y - fb.r + 2, w: fb.r * 2 - 4, h: fb.r * 2 - 4 })) {
+                die(); animId = requestAnimationFrame(update); return;
+            }
+        }
+
+        // 粒子特效更新
+        for (let i = particles.length - 1; i >= 0; i--) {
+            let pt = particles[i];
+            pt.x += pt.vx;
+            pt.y += pt.vy;
+            pt.vy += 0.3;
+            pt.life--;
+            if (pt.life <= 0) particles.splice(i, 1);
+        }
+
+        draw();
+        animId = requestAnimationFrame(update);
+    }
+
+    // ==========================================
+    // 4. 畫面精緻渲染引擎
+    // ==========================================
+    function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.imageSmoothingEnabled = false;
+
+        if (currentLevel < 4) {
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+            ctx.fillRect(120, 60, 90, 25); ctx.fillRect(140, 45, 50, 20);
+            ctx.fillRect(550, 90, 110, 30); ctx.fillRect(575, 72, 60, 22);
+            ctx.fillRect(820, 50, 80, 22);
+        }
+
+        const map = levels[currentLevel];
+        for (let r = 0; r < map.length; r++) {
+            for (let c = 0; c < map[r].length; c++) {
+                let x = c * tileSize;
+                let y = r * tileSize;
+                let cell = map[r][c];
+
+                if (cell === '1') {
+                    ctx.fillStyle = currentLevel >= 4 ? '#576574' : '#e67e22';
+                    ctx.fillRect(x, y, tileSize, tileSize);
+                    ctx.fillStyle = currentLevel >= 4 ? '#8395a7' : '#2ecc71';
+                    ctx.fillRect(x, y, tileSize, 7);
+                    ctx.strokeStyle = 'rgba(0,0,0,0.3)';
+                    ctx.strokeRect(x, y, tileSize, tileSize);
+                } else if (cell === '2') {
+                    ctx.fillStyle = '#dfe6e9';
+                    ctx.beginPath();
+                    ctx.moveTo(x + 2, y + tileSize);
+                    ctx.lineTo(x + tileSize / 2, y + 10);
+                    ctx.lineTo(x + tileSize - 2, y + tileSize);
+                    ctx.fill();
+                } else if (cell === '4') {
+                    ctx.fillStyle = '#e74c3c';
+                    ctx.fillRect(x + 4, y + 22, 32, 8);
+                    ctx.fillStyle = '#f1c40f';
+                    ctx.fillRect(x + 10, y + 30, 20, 10);
+                } else if (cell === '5') {
+                    ctx.fillStyle = '#2f3542';
+                    ctx.fillRect(x + 6, y + 26, 28, 14);
+                    ctx.fillStyle = '#ff4757';
+                    ctx.fillRect(x + 12, y + 22, 16, 4);
+                } else if (cell === '6') {
+                    ctx.fillStyle = '#ff3f34';
+                    ctx.fillRect(x, y + 8, tileSize, tileSize - 8);
+                    ctx.fillStyle = '#ffdd59';
+                    let wave = Math.sin((frameCount + c * 10) * 0.15) * 3;
+                    ctx.fillRect(x, y + 8 + wave, tileSize, 5);
+                } else if (cell === 'F') {
+                    ctx.fillStyle = '#f1f2f6';
+                    ctx.fillRect(x + 16, y, 5, tileSize);
+                    ctx.fillStyle = '#2ed573';
+                    ctx.beginPath();
+                    ctx.moveTo(x + 21, y + 2);
+                    ctx.lineTo(x + 42, y + 12);
+                    ctx.lineTo(x + 21, y + 22);
+                    ctx.fill();
+                }
+            }
+        }
+
+        for (let ft of fireTraps) {
+            if (ft.active) {
+                let flicker = Math.sin(frameCount * 0.6) * 6;
+                ctx.fillStyle = '#ff4757';
+                ctx.fillRect(ft.x, ft.baseY - 100 + flicker, ft.w, 100 - flicker);
+                ctx.fillStyle = '#ffa502';
+                ctx.fillRect(ft.x + 5, ft.baseY - 80 + flicker, ft.w - 10, 80 - flicker);
+                ctx.fillStyle = '#fff200';
+                ctx.fillRect(ft.x + 9, ft.baseY - 50, ft.w - 18, 50);
+            } else if (ft.timer > 125) {
+                ctx.fillStyle = '#ffa502';
+                ctx.fillRect(ft.x + 8, ft.baseY - 18, 8, 8);
+            }
+        }
+
+        enemies.forEach(e => {
+            ctx.fillStyle = '#8e44ad';
+            ctx.fillRect(e.x, e.y, e.w, e.h);
+            ctx.fillStyle = 'white';
+            let eyeOffset = e.dir > 0 ? 18 : 4;
+            ctx.fillRect(e.x + eyeOffset, e.y + 8, 6, 8);
+            ctx.fillRect(e.x + eyeOffset + 8, e.y + 8, 6, 8);
+            ctx.fillStyle = 'black';
+            ctx.fillRect(e.x + eyeOffset + (e.dir > 0 ? 3 : 0), e.y + 10, 3, 4);
+            ctx.fillRect(e.x + eyeOffset + 8 + (e.dir > 0 ? 3 : 0), e.y + 10, 3, 4);
+        });
+
+        if (boss) {
+            ctx.fillStyle = boss.invuln % 4 > 1 ? '#ffffff' : (boss.type === 1 ? '#d63031' : boss.type === 2 ? '#2c3e50' : '#800000');
+            ctx.fillRect(boss.x, boss.y, boss.w, boss.h);
+            ctx.fillStyle = '#f1c40f';
+            ctx.fillRect(boss.x + 8, boss.y - 10, 10, 10);
+            ctx.fillRect(boss.x + boss.w - 18, boss.y - 10, 10, 10);
+            if (boss.type === 3) ctx.fillRect(boss.x + boss.w / 2 - 6, boss.y - 14, 12, 14);
+            ctx.fillStyle = '#ffdd59';
+            ctx.fillRect(boss.x + 15, boss.y + 20, 12, 12);
+            ctx.fillRect(boss.x + boss.w - 27, boss.y + 20, 12, 12);
+            ctx.fillStyle = 'red';
+            ctx.fillRect(boss.x + 19, boss.y + 24, 5, 5);
+            ctx.fillRect(boss.x + boss.w - 23, boss.y + 24, 5, 5);
+        }
+
+        fireballs.forEach(fb => {
+            ctx.fillStyle = '#ff4757';
+            ctx.beginPath(); ctx.arc(fb.x, fb.y, fb.r, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#ffdd59';
+            ctx.beginPath(); ctx.arc(fb.x, fb.y, fb.r * 0.5, 0, Math.PI * 2); ctx.fill();
+        });
+
+        if (playerSprite) {
+            ctx.save();
+            if (player.facing === -1) {
+                ctx.translate(player.x + player.w, player.y);
+                ctx.scale(-1, 1);
+                ctx.drawImage(playerSprite, 0, 0, player.w, player.h);
+            } else {
+                ctx.drawImage(playerSprite, player.x, player.y, player.w, player.h);
+            }
+            ctx.restore();
+        }
+
+        particles.forEach(pt => {
+            ctx.fillStyle = pt.color;
+            ctx.fillRect(pt.x, pt.y, pt.size, pt.size);
+        });
+    }
+
+    // ==========================================
+    // 5. 頁面切換邏輯
+    // ==========================================
+    const pageEditor = document.getElementById('page-editor');
+    const pageGame = document.getElementById('page-game');
+
+    document.getElementById('go-game-btn').onclick = () => {
+        playerSprite = createPlayerSprite();
+        pageEditor.classList.remove('active');
+        pageGame.classList.add('active');
+        document.activeElement.blur();
+        if (animId) cancelAnimationFrame(animId);
+        loadLevel(parseInt(levelSelect.value));
+        gameRunning = true;
+        update();
+    };
+
+    document.getElementById('back-editor-btn').onclick = () => {
+        gameRunning = false;
+        if (animId) cancelAnimationFrame(animId);
+        pageGame.classList.remove('active');
+        pageEditor.classList.add('active');
+    };
+
+    levelSelect.onchange = () => {
+        document.activeElement.blur();
+        if (animId) cancelAnimationFrame(animId);
+        loadLevel(parseInt(levelSelect.value));
+        gameRunning = true;
+        update();
+    };
+</script>
+
+</body>
+</html>
