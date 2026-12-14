@@ -2,34 +2,46 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>自創角色馬力歐闖關遊戲 (10關大魔王版)</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>自創角色馬力歐闖關遊戲 (手機/電腦雙版)</title>
     <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
         body {
             background-color: #1e272e;
             color: white;
             font-family: sans-serif;
             display: flex;
             justify-content: center;
-            margin: 15px;
+            margin: 10px;
             overflow-x: hidden;
+            touch-action: manipulation; /* 防止手機雙擊放大 */
         }
         .container {
             display: flex;
+            flex-direction: row;
             gap: 20px;
             background: #2f3640;
             padding: 15px;
             border-radius: 12px;
             box-shadow: 0 10px 25px rgba(0,0,0,0.5);
             align-items: flex-start;
+            max-width: 100%;
         }
         .editor-panel {
             display: flex;
             flex-direction: column;
             align-items: center;
             background: #353b48;
-            padding: 15px;
+            padding: 12px;
             border-radius: 10px;
+            flex-shrink: 0;
+        }
+        .editor-panel h3 {
+            margin: 0 0 10px 0;
+            font-size: 16px;
         }
         .tools {
             margin-bottom: 10px;
@@ -57,48 +69,115 @@
         }
         #pixel-grid {
             display: grid;
-            grid-template-columns: repeat(16, 14px);
-            grid-template-rows: repeat(16, 14px);
+            grid-template-columns: repeat(16, 15px);
+            grid-template-rows: repeat(16, 15px);
             background-image: linear-gradient(45deg, #444 25%, transparent 25%), 
                               linear-gradient(-45deg, #444 25%, transparent 25%), 
                               linear-gradient(45deg, transparent 75%, #444 75%), 
                               linear-gradient(-45deg, transparent 75%, #444 75%);
-            background-size: 14px 14px;
+            background-size: 15px 15px;
             border: 2px solid #7f8fa6;
             user-select: none;
+            touch-action: none; /* 讓手指在畫板上滑動時不會捲動網頁 */
         }
         .pixel {
-            width: 14px;
-            height: 14px;
+            width: 15px;
+            height: 15px;
             border: 1px solid rgba(255,255,255,0.1);
-            box-sizing: border-box;
+        }
+        .game-panel {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 800px;
         }
         .hud {
             display: flex;
+            flex-wrap: wrap;
             justify-content: space-between;
             align-items: center;
+            gap: 8px;
             background: #192a56;
-            padding: 10px 15px;
+            padding: 8px 12px;
             border-radius: 8px 8px 0 0;
-            font-size: 15px;
+            font-size: 14px;
         }
         #game-canvas {
             background-color: #70a1ff;
             border-radius: 0 0 8px 8px;
             display: block;
+            width: 100%; /* 關鍵：讓畫布在手機上自動縮放至螢幕寬度 */
+            height: auto;
         }
         .hint {
             font-size: 12px;
             color: #dcdde1;
-            margin-top: 8px;
-            margin-bottom: 0;
+            margin: 8px 0 0 0;
+        }
+
+        /* 手機版虛擬控制器 */
+        .mobile-controls {
+            display: none; /* 電腦版預設隱藏 */
+            justify-content: space-between;
+            margin-top: 12px;
+            gap: 10px;
+            user-select: none;
+        }
+        .d-pad {
+            display: flex;
+            gap: 12px;
+        }
+        .ctrl-btn {
+            background-color: rgba(255, 255, 255, 0.2);
+            color: white;
+            font-size: 22px;
+            width: 65px;
+            height: 60px;
+            border-radius: 12px;
+            border: 2px solid rgba(255,255,255,0.4);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            touch-action: none;
+        }
+        .ctrl-btn:active, .ctrl-btn.pressed {
+            background-color: rgba(46, 213, 115, 0.6);
+            transform: scale(0.95);
+        }
+        .jump-btn {
+            width: 110px;
+            background-color: rgba(231, 76, 60, 0.5);
+            font-size: 18px;
+        }
+
+        /* 當螢幕寬度小於 950px（手機或平板）時自動切換為上下排版並顯示虛擬按鍵 */
+        @media (max-width: 950px) {
+            body {
+                margin: 5px;
+            }
+            .container {
+                flex-direction: column;
+                align-items: center;
+                padding: 10px;
+                gap: 12px;
+                width: 100%;
+            }
+            .editor-panel {
+                width: 100%;
+            }
+            .mobile-controls {
+                display: flex;
+            }
+            .hint {
+                display: none;
+            }
         }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <!-- 左半部：角色繪製區 -->
+    <!-- 角色繪製區 -->
     <div class="editor-panel">
         <h3>🎨 1. 畫出你的主角</h3>
         <div class="tools">
@@ -108,14 +187,13 @@
         </div>
         <div id="pixel-grid"></div>
         <button id="start-btn" class="play-btn">▶ 套用角色並開始！</button>
-        <p class="hint">操作：⬅️ ➡️ 移動，空白鍵 ␣ 跳躍</p>
+        <p class="hint">電腦操作：⬅️ ➡️ 移動，空白鍵 ␣ 跳躍</p>
     </div>
 
-    <!-- 右半部：放大版遊戲區 -->
+    <!-- 遊戲區 -->
     <div class="game-panel">
         <div class="hud">
             <div>
-                <span>選擇關卡：</span>
                 <select id="level-select">
                     <option value="0">第 1 關：新手草原</option>
                     <option value="1">第 2 關：小怪出沒</option>
@@ -129,15 +207,24 @@
                     <option value="9">第 10 關：大魔王決戰！</option>
                 </select>
             </div>
-            <span id="boss-hp-box" style="display:none; color:#ff4757;">👾 魔王血量：<b id="boss-hp">5</b></span>
-            <span id="status-msg">請先在左邊畫好角色喔！</span>
+            <span id="boss-hp-box" style="display:none; color:#ff4757;">👾 魔王HP：<b id="boss-hp">5</b></span>
+            <span id="status-msg">先畫角色再按開始！</span>
         </div>
         <canvas id="game-canvas" width="800" height="450"></canvas>
+
+        <!-- 手機觸控虛擬按鍵 -->
+        <div class="mobile-controls">
+            <div class="d-pad">
+                <button class="ctrl-btn" id="btn-left">⬅️</button>
+                <button class="ctrl-btn" id="btn-right">➡️</button>
+            </div>
+            <button class="ctrl-btn jump-btn" id="btn-jump">跳躍 ⬆️</button>
+        </div>
     </div>
 </div>
 
 <script>
-    // === 1. 像素畫板邏輯 ===
+    // === 1. 像素畫板邏輯（支援滑鼠 + 手機觸控滑動） ===
     const grid = document.getElementById('pixel-grid');
     const colorPicker = document.getElementById('color-picker');
     let isEraser = false;
@@ -150,19 +237,40 @@
         document.querySelectorAll('.pixel').forEach(p => p.style.backgroundColor = '');
     };
 
+    function paintPixel(target) {
+        if (target && target.classList.contains('pixel')) {
+            target.style.backgroundColor = isEraser ? '' : colorPicker.value;
+        }
+    }
+
     for (let i = 0; i < gridSize * gridSize; i++) {
         const p = document.createElement('div');
         p.classList.add('pixel');
-        const paint = () => p.style.backgroundColor = isEraser ? '' : colorPicker.value;
-        p.onmousedown = () => { isDrawing = true; paint(); };
-        p.onmouseover = () => { if (isDrawing) paint(); };
+        p.onmousedown = () => { isDrawing = true; paintPixel(p); };
+        p.onmouseover = () => { if (isDrawing) paintPixel(p); };
         grid.appendChild(p);
     }
     window.onmouseup = () => isDrawing = false;
 
-    // === 2. 10 個關卡地圖設計 (11行 x 20列，每格40px) ===
+    // 手機觸控連續繪圖偵測
+    grid.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        isDrawing = true;
+        const touch = e.touches[0];
+        paintPixel(document.elementFromPoint(touch.clientX, touch.clientY));
+    }, { passive: false });
+
+    grid.addEventListener('touchmove', (e) => {
+        e.preventDefault();
+        if (!isDrawing) return;
+        const touch = e.touches[0];
+        paintPixel(document.elementFromPoint(touch.clientX, touch.clientY));
+    }, { passive: false });
+
+    window.addEventListener('touchend', () => isDrawing = false);
+
+    // === 2. 10 個關卡地圖設計 ===
     const levels = [
-        // 第1關
         [
             "00000000000000000000",
             "00000000000000000000",
@@ -176,7 +284,6 @@
             "11111111110011111111",
             "11111111110011111111"
         ],
-        // 第2關
         [
             "00000000000000000000",
             "00000000000000000000",
@@ -190,7 +297,6 @@
             "11110011111001111111",
             "11110011111001111111"
         ],
-        // 第3關
         [
             "00000000000000000000",
             "00000000000000000000",
@@ -204,7 +310,6 @@
             "11111111111111111111",
             "11111111111111111111"
         ],
-        // 第4關
         [
             "00000000000000000000",
             "00000000000000000000",
@@ -218,7 +323,6 @@
             "11111111111111111111",
             "11111111111111111111"
         ],
-        // 第5關
         [
             "00000000000000000000",
             "00000000000000000000",
@@ -232,7 +336,6 @@
             "11111111110011111111",
             "11111111110011111111"
         ],
-        // 第6關
         [
             "00000000000000000000",
             "00000000000000000000",
@@ -246,7 +349,6 @@
             "11111111111111111111",
             "11111111111111111111"
         ],
-        // 第7關
         [
             "00000000000000000000",
             "00000000000000000000",
@@ -260,7 +362,6 @@
             "11110000000000000000",
             "11110000000000000000"
         ],
-        // 第8關
         [
             "00000000000000000000",
             "00000000000000000000",
@@ -274,7 +375,6 @@
             "11111111111111111111",
             "11111111111111111111"
         ],
-        // 第9關
         [
             "00000000000000000000",
             "00000000000000000000",
@@ -288,7 +388,6 @@
             "11111111111111111111",
             "11111111111111111111"
         ],
-        // 第10關：大魔王關
         [
             "00000000000000000000",
             "00000000000000000000",
@@ -320,6 +419,7 @@
     let enemies = [];
     let boss = null;
 
+    // 電腦鍵盤監聽
     window.addEventListener('keydown', (e) => {
         if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
             e.preventDefault();
@@ -332,6 +432,28 @@
     window.addEventListener('blur', () => {
         keys = {};
     });
+
+    // 手機虛擬按鍵綁定
+    function bindTouchButton(btnId, keyCode) {
+        const btn = document.getElementById(btnId);
+        btn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            keys[keyCode] = true;
+            btn.classList.add('pressed');
+        }, { passive: false });
+        btn.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            keys[keyCode] = false;
+            btn.classList.remove('pressed');
+        }, { passive: false });
+        btn.addEventListener('touchcancel', () => {
+            keys[keyCode] = false;
+            btn.classList.remove('pressed');
+        });
+    }
+    bindTouchButton('btn-left', 'ArrowLeft');
+    bindTouchButton('btn-right', 'ArrowRight');
+    bindTouchButton('btn-jump', 'Space');
 
     function createPlayerSprite() {
         const tempCanvas = document.createElement('canvas');
@@ -405,7 +527,6 @@
 
         const map = levels[currentLevel];
 
-        // X軸碰撞
         for (let r = 0; r < map.length; r++) {
             for (let c = 0; c < map[r].length; c++) {
                 if (map[r][c] === '1') {
@@ -418,7 +539,6 @@
             }
         }
 
-        // Y軸碰撞
         player.y += player.vy;
         player.grounded = false;
 
@@ -456,7 +576,6 @@
             return;
         }
 
-        // 小怪物
         for (let i = enemies.length - 1; i >= 0; i--) {
             let e = enemies[i];
             e.x += e.dir * 2;
@@ -474,7 +593,6 @@
             }
         }
 
-        // 大魔王
         if (boss) {
             boss.x += boss.dir * 3;
             if (boss.x < 40 || boss.x > canvas.width - boss.w - 40) boss.dir *= -1;
