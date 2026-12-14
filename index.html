@@ -1,943 +1,576 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-TW">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>三模式俄羅斯方塊｜單人挑戰 & 雙人對戰</title>
-<style>
-* { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
-
-body {
-  margin: 0;
-  background: #0f172a;
-  color: #f8fafc;
-  font-family: "Noto Sans TC", system-ui, sans-serif;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-height: 100vh;
-  padding: 12px;
-}
-
-h1 { margin: 8px 0 4px; font-size: 1.4rem; letter-spacing: 1px; color: #38bdf8; }
-.subtitle { font-size: 0.85rem; color: #94a3b8; margin-bottom: 12px; text-align: center; }
-
-.mode-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  justify-content: center;
-  margin-bottom: 12px;
-}
-
-.mode-btn {
-  background: #1e293b;
-  color: #e2e8f0;
-  border: 2px solid #334155;
-  border-radius: 10px;
-  padding: 8px 14px;
-  font-size: 0.9rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.mode-btn.active {
-  background: #0284c7;
-  border-color: #38bdf8;
-  color: #ffffff;
-  box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
-}
-
-.action-btn {
-  background: #10b981;
-  color: #06281e;
-  border: none;
-  border-radius: 10px;
-  padding: 8px 18px;
-  font-size: 0.95rem;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.action-btn:active { transform: scale(0.96); }
-
-.rule-banner {
-  background: #1e293b;
-  border-left: 4px solid #38bdf8;
-  padding: 8px 14px;
-  border-radius: 8px;
-  font-size: 0.85rem;
-  color: #cbd5e1;
-  margin-bottom: 14px;
-  max-width: 720px;
-  width: 100%;
-  text-align: center;
-}
-
-.arena {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 20px;
-  width: 100%;
-  max-width: 860px;
-}
-
-.player-card {
-  background: #1e293b;
-  border: 2px solid #334155;
-  border-radius: 14px;
-  padding: 12px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
-}
-
-.player-header {
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 8px;
-  font-weight: 700;
-}
-
-.player-title { color: #38bdf8; font-size: 1rem; }
-.player-card.p2 .player-title { color: #f472b6; }
-
-.board-wrap {
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
-}
-
-canvas.board {
-  background: #090d16;
-  border: 2px solid #475569;
-  border-radius: 6px;
-  display: block;
-}
-
-.side-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 84px;
-}
-
-.stat-box {
-  background: #0f172a;
-  border: 1px solid #334155;
-  border-radius: 8px;
-  padding: 6px 8px;
-  text-align: center;
-}
-
-.stat-label { font-size: 0.72rem; color: #94a3b8; }
-.stat-val { font-size: 1.05rem; font-weight: 800; color: #f8fafc; margin-top: 2px; }
-
-canvas.next-canvas {
-  background: #090d16;
-  border-radius: 6px;
-  margin-top: 4px;
-  display: block;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-.touch-controls {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
-  width: 100%;
-  margin-top: 10px;
-}
-
-.t-btn {
-  background: #334155;
-  color: #f8fafc;
-  border: none;
-  border-radius: 8px;
-  padding: 10px 0;
-  font-size: 1rem;
-  font-weight: 700;
-  cursor: pointer;
-  touch-action: manipulation;
-}
-
-.t-btn:active { background: #0284c7; }
-
-.key-hint {
-  font-size: 0.75rem;
-  color: #94a3b8;
-  margin-top: 8px;
-  text-align: center;
-}
-
-.overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(9, 13, 22, 0.82);
-  display: none;
-  align-items: center;
-  justify-content: center;
-  z-index: 50;
-  padding: 16px;
-}
-
-.overlay.show { display: flex; }
-
-.modal {
-  background: #1e293b;
-  border: 2px solid #38bdf8;
-  border-radius: 16px;
-  padding: 24px;
-  max-width: 360px;
-  width: 100%;
-  text-align: center;
-}
-
-.modal h2 { margin: 0 0 8px; color: #38bdf8; }
-.modal p { color: #cbd5e1; margin: 0 0 18px; line-height: 1.5; }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>自創角色馬力歐闖關遊戲 (10關大魔王版)</title>
+    <style>
+        body {
+            background-color: #1e272e;
+            color: white;
+            font-family: sans-serif;
+            display: flex;
+            justify-content: center;
+            margin: 15px;
+            overflow-x: hidden;
+        }
+        .container {
+            display: flex;
+            gap: 20px;
+            background: #2f3640;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            align-items: flex-start;
+        }
+        .editor-panel {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #353b48;
+            padding: 15px;
+            border-radius: 10px;
+        }
+        .tools {
+            margin-bottom: 10px;
+            display: flex;
+            gap: 6px;
+        }
+        button, select {
+            padding: 6px 10px;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        .play-btn {
+            margin-top: 12px;
+            background-color: #2ed573;
+            color: #1e272e;
+            font-size: 15px;
+            padding: 10px;
+            width: 100%;
+        }
+        .play-btn:hover {
+            background-color: #26af61;
+        }
+        #pixel-grid {
+            display: grid;
+            grid-template-columns: repeat(16, 14px);
+            grid-template-rows: repeat(16, 14px);
+            background-image: linear-gradient(45deg, #444 25%, transparent 25%), 
+                              linear-gradient(-45deg, #444 25%, transparent 25%), 
+                              linear-gradient(45deg, transparent 75%, #444 75%), 
+                              linear-gradient(-45deg, transparent 75%, #444 75%);
+            background-size: 14px 14px;
+            border: 2px solid #7f8fa6;
+            user-select: none;
+        }
+        .pixel {
+            width: 14px;
+            height: 14px;
+            border: 1px solid rgba(255,255,255,0.1);
+            box-sizing: border-box;
+        }
+        .hud {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #192a56;
+            padding: 10px 15px;
+            border-radius: 8px 8px 0 0;
+            font-size: 15px;
+        }
+        #game-canvas {
+            background-color: #70a1ff;
+            border-radius: 0 0 8px 8px;
+            display: block;
+        }
+        .hint {
+            font-size: 12px;
+            color: #dcdde1;
+            margin-top: 8px;
+            margin-bottom: 0;
+        }
+    </style>
 </head>
 <body>
-  <h1>俄羅斯方塊｜三模式對戰版</h1>
-<div class="subtitle">支援電腦鍵盤與手機觸控・含落點陰影與 NEXT 預覽</div>
 
-<div class="mode-bar">
-  <button class="mode-btn active" data-mode="single_classic">1. 單人經典</button>
-  <button class="mode-btn" data-mode="single_rising">2. 單人高壓上升</button>
-  <button class="mode-btn" data-mode="versus_2p">3. 雙人對戰</button>
-  <button class="action-btn" id="startBtn">開始 / 重新開始</button>
-</div>
-
-<div class="rule-banner" id="ruleBanner">
-  【單人經典】消除方塊累積分數，隨消行數加快掉落速度，挑戰最高分！
-</div>
-
-<div class="arena">
-
-  <div class="player-card p1" id="cardP1">
-    <div class="player-header">
-      <span class="player-title" id="titleP1">玩家 1</span>
-      <span id="statusP1" style="font-size:0.8rem;color:#fbbf24;"></span>
+<div class="container">
+    <!-- 左半部：角色繪製區 -->
+    <div class="editor-panel">
+        <h3>🎨 1. 畫出你的主角</h3>
+        <div class="tools">
+            <input type="color" id="color-picker" value="#e74c3c">
+            <button id="eraser-btn">橡皮擦</button>
+            <button id="clear-btn">清空</button>
+        </div>
+        <div id="pixel-grid"></div>
+        <button id="start-btn" class="play-btn">▶ 套用角色並開始！</button>
+        <p class="hint">操作：⬅️ ➡️ 移動，空白鍵 ␣ 跳躍</p>
     </div>
 
-    <div class="board-wrap">
-      <canvas class="board" id="board1" width="220" height="440"></canvas>
-
-      <div class="side-panel">
-        <div class="stat-box">
-          <div class="stat-label">NEXT</div>
-          <canvas class="next-canvas" id="next1" width="72" height="72"></canvas>
+    <!-- 右半部：放大版遊戲區 -->
+    <div class="game-panel">
+        <div class="hud">
+            <div>
+                <span>選擇關卡：</span>
+                <select id="level-select">
+                    <option value="0">第 1 關：新手草原</option>
+                    <option value="1">第 2 關：小怪出沒</option>
+                    <option value="2">第 3 關：尖刺危機</option>
+                    <option value="3">第 4 關：天空階梯</option>
+                    <option value="4">第 5 關：雙怪夾擊</option>
+                    <option value="5">第 6 關：空中樓閣</option>
+                    <option value="6">第 7 關：極限跳躍</option>
+                    <option value="7">第 8 關：怪物軍團</option>
+                    <option value="8">第 9 關：魔王前哨</option>
+                    <option value="9">第 10 關：大魔王決戰！</option>
+                </select>
+            </div>
+            <span id="boss-hp-box" style="display:none; color:#ff4757;">👾 魔王血量：<b id="boss-hp">5</b></span>
+            <span id="status-msg">請先在左邊畫好角色喔！</span>
         </div>
-
-        <div class="stat-box">
-          <div class="stat-label">分數</div>
-          <div class="stat-val" id="score1">0</div>
-        </div>
-
-        <div class="stat-box">
-          <div class="stat-label">消除行數</div>
-          <div class="stat-val" id="lines1">0</div>
-        </div>
-
-        <div class="stat-box">
-          <div class="stat-label" id="extraLabel1">下次升層</div>
-          <div class="stat-val" id="extraVal1">-</div>
-        </div>
-      </div>
+        <canvas id="game-canvas" width="800" height="450"></canvas>
     </div>
-
-    <div class="touch-controls" data-player="0">
-      <button class="t-btn" data-act="left">◀ 左</button>
-      <button class="t-btn" data-act="rotate">↻ 轉</button>
-      <button class="t-btn" data-act="down">▼ 降</button>
-      <button class="t-btn" data-act="right">右 ▶</button>
-      <button class="t-btn" data-act="drop" style="grid-column: span 4; background:#0369a1;">⬇ 直接落底（Hard Drop）</button>
-    </div>
-
-    <div class="key-hint" id="hintP1">
-      鍵盤：A / D 移動・W 旋轉・S 加速・Space 落底
-    </div>
-  </div>
-
-  <div class="player-card p2" id="cardP2" style="display:none;">
-    <div class="player-header">
-      <span class="player-title">玩家 2（2P）</span>
-      <span id="statusP2" style="font-size:0.8rem;color:#fbbf24;"></span>
-    </div>
-
-    <div class="board-wrap">
-      <canvas class="board" id="board2" width="220" height="440"></canvas>
-
-      <div class="side-panel">
-        <div class="stat-box">
-          <div class="stat-label">NEXT</div>
-          <canvas class="next-canvas" id="next2" width="72" height="72"></canvas>
-        </div>
-
-        <div class="stat-box">
-          <div class="stat-label">分數</div>
-          <div class="stat-val" id="score2">0</div>
-        </div>
-
-        <div class="stat-box">
-          <div class="stat-label">消除行數</div>
-          <div class="stat-val" id="lines2">0</div>
-        </div>
-
-        <div class="stat-box">
-          <div class="stat-label">攻擊蓄力</div>
-          <div class="stat-val" id="extraVal2">0 / 2</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="touch-controls" data-player="1">
-      <button class="t-btn" data-act="left">◀ 左</button>
-      <button class="t-btn" data-act="rotate">↻ 轉</button>
-      <button class="t-btn" data-act="down">▼ 降</button>
-      <button class="t-btn" data-act="right">右 ▶</button>
-      <button class="t-btn" data-act="drop" style="grid-column: span 4; background:#be185d;">⬇ 直接落底（Enter）</button>
-    </div>
-
-    <div class="key-hint">
-      鍵盤：← / → 移動・↑ 旋轉・↓ 加速・Enter 落底
-    </div>
-  </div>
-
-</div>
-
-<div class="overlay" id="gameOverModal">
-  <div class="modal">
-    <h2 id="modalTitle">遊戲結束</h2>
-    <p id="modalDesc">結果統計</p>
-    <button class="action-btn" id="modalRestartBtn">再玩一局</button>
-  </div>
 </div>
 
 <script>
-  const COLS = 10;
-const ROWS = 20;
-const BLOCK = 22;
+    // === 1. 像素畫板邏輯 ===
+    const grid = document.getElementById('pixel-grid');
+    const colorPicker = document.getElementById('color-picker');
+    let isEraser = false;
+    let isDrawing = false;
+    const gridSize = 16;
 
-const SHAPES = {
-  I: [[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],
-  J: [[2,0,0],[2,2,2],[0,0,0]],
-  L: [[0,0,3],[3,3,3],[0,0,0]],
-  O: [[4,4],[4,4]],
-  S: [[0,5,5],[5,5,0],[0,0,0]],
-  T: [[0,6,0],[6,6,6],[0,0,0]],
-  Z: [[7,7,0],[0,7,7],[0,0,0]]
-};
+    document.getElementById('eraser-btn').onclick = () => isEraser = true;
+    colorPicker.oninput = () => isEraser = false;
+    document.getElementById('clear-btn').onclick = () => {
+        document.querySelectorAll('.pixel').forEach(p => p.style.backgroundColor = '');
+    };
 
-const COLORS = {
-  0: 'transparent',
-  1: '#38bdf8',
-  2: '#3b82f6',
-  3: '#f97316',
-  4: '#eab308',
-  5: '#22c55e',
-  6: '#a855f7',
-  7: '#ef4444',
-  8: '#64748b'
-};
-
-const PIECE_KEYS = Object.keys(SHAPES);
-
-let currentMode = 'single_classic';
-let isRunning = false;
-let animId = null;
-
-const MODE_INFO = {
-  single_classic: {
-    banner: '【單人經典】消除方塊累積分數，隨消行數加快掉落速度，挑戰最高分！',
-    extraLabel: '速度等級'
-  },
-  single_rising: {
-    banner: '【單人高壓上升】每累積滿 500 分，底部自動增加 1 層障礙方塊！積極消行才能存活！',
-    extraLabel: '下次升層'
-  },
-  versus_2p: {
-    banner: '【雙人對戰】一方每累計消除 2 行，立即替對手底部增加 1 層高度！先頂出畫面者落敗！',
-    extraLabel: '攻擊蓄力'
-  }
-};
-
-function createEmptyGrid() {
-  return Array.from({ length: ROWS }, () => Array(COLS).fill(0));
-}
-
-function randomPiece() {
-  const key = PIECE_KEYS[Math.floor(Math.random() * PIECE_KEYS.length)];
-  const matrix = SHAPES[key].map(row => [...row]);
-
-  return {
-    matrix,
-    x: Math.floor(COLS / 2) - Math.ceil(matrix[0].length / 2),
-    y: 0
-  };
-}
-
-function rotateMatrix(matrix) {
-  const N = matrix.length;
-  const res = Array.from({ length: N }, () => Array(N).fill(0));
-
-  for (let r = 0; r < N; r++) {
-    for (let c = 0; c < N; c++) {
-      res[c][N - 1 - r] = matrix[r][c];
+    for (let i = 0; i < gridSize * gridSize; i++) {
+        const p = document.createElement('div');
+        p.classList.add('pixel');
+        const paint = () => p.style.backgroundColor = isEraser ? '' : colorPicker.value;
+        p.onmousedown = () => { isDrawing = true; paint(); };
+        p.onmouseover = () => { if (isDrawing) paint(); };
+        grid.appendChild(p);
     }
-  }
+    window.onmouseup = () => isDrawing = false;
 
-  return res;
-}
+    // === 2. 10 個關卡地圖設計 (11行 x 20列，每格40px) ===
+    const levels = [
+        // 第1關
+        [
+            "00000000000000000000",
+            "00000000000000000000",
+            "00000000000000000000",
+            "00000000000000000000",
+            "00000000000000000000",
+            "00000000000000000000",
+            "00000000000000000090",
+            "00000011100000111111",
+            "00000000000000000000",
+            "11111111110011111111",
+            "11111111110011111111"
+        ],
+        // 第2關
+        [
+            "00000000000000000000",
+            "00000000000000000000",
+            "00000000000000000000",
+            "00000000000000000000",
+            "00000000000000000000",
+            "00000000000000000090",
+            "00000000011100001111",
+            "00000111000000000000",
+            "00000000000000300000",
+            "11110011111001111111",
+            "11110011111001111111"
+        ],
+        // 第3關
+        [
+            "00000000000000000000",
+            "00000000000000000000",
+            "00000000000000000000",
+            "00000000000000000000",
+            "00000000000000000090",
+            "00000000000000111111",
+            "00000000011100000000",
+            "00000110000000000000",
+            "00000000220000220000",
+            "11111111111111111111",
+            "11111111111111111111"
+        ],
+        // 第4關
+        [
+            "00000000000000000000",
+            "00000000000000000000",
+            "00000000000000000090",
+            "00000000000000001111",
+            "00000000000011000000",
+            "00000000110000000000",
+            "00001100000000000000",
+            "00000000000000000000",
+            "00002222222222222222",
+            "11111111111111111111",
+            "11111111111111111111"
+        ],
+        // 第5關
+        [
+            "00000000000000000000",
+            "00000000000000000000",
+            "00000000000000000000",
+            "00000000000000000000",
+            "00000000000000000000",
+            "00000000000000000090",
+            "00000000011110000111",
+            "00000000000000000000",
+            "00000030000000030000",
+            "11111111110011111111",
+            "11111111110011111111"
+        ],
+        // 第6關
+        [
+            "00000000000000000000",
+            "00000000000000000000",
+            "00000000000000000000",
+            "00000000111100000090",
+            "00001100000000110111",
+            "00000000000000000000",
+            "00110000000000000000",
+            "00000000000000000000",
+            "00002222222222222222",
+            "11111111111111111111",
+            "11111111111111111111"
+        ],
+        // 第7關
+        [
+            "00000000000000000000",
+            "00000000000000000000",
+            "00000000000000000000",
+            "00000000000000000000",
+            "00000000000000000090",
+            "00000000000000100111",
+            "00000000001000000000",
+            "00000010000000000000",
+            "00000000000000000000",
+            "11110000000000000000",
+            "11110000000000000000"
+        ],
+        // 第8關
+        [
+            "00000000000000000000",
+            "00000000000000000000",
+            "00000000000000000000",
+            "00000000000000000000",
+            "00000000000000000000",
+            "00000000000000000090",
+            "00000011100011100111",
+            "00000000000000000000",
+            "00000300003000030000",
+            "11111111111111111111",
+            "11111111111111111111"
+        ],
+        // 第9關
+        [
+            "00000000000000000000",
+            "00000000000000000000",
+            "00000000000000000090",
+            "00000000000000000111",
+            "00000000000001100000",
+            "00000000011000000000",
+            "00000110000000000000",
+            "00000000000000000000",
+            "00000300220030022000",
+            "11111111111111111111",
+            "11111111111111111111"
+        ],
+        // 第10關：大魔王關
+        [
+            "00000000000000000000",
+            "00000000000000000000",
+            "00000000000000000000",
+            "00000000000000000000",
+            "00000000000000000000",
+            "00000000000000000000",
+            "00000011100001110000",
+            "00000000000000080000",
+            "00000000000000000000",
+            "11111111111111111111",
+            "11111111111111111111"
+        ]
+    ];
 
-class TetrisPlayer {
-  constructor(index, boardId, nextId) {
-    this.index = index;
-    this.canvas = document.getElementById(boardId);
-    this.ctx = this.canvas.getContext('2d');
-    this.nextCanvas = document.getElementById(nextId);
-    this.nextCtx = this.nextCanvas.getContext('2d');
-    this.reset();
-  }
+    // === 3. 遊戲核心引擎 ===
+    const canvas = document.getElementById('game-canvas');
+    const ctx = canvas.getContext('2d');
+    const levelSelect = document.getElementById('level-select');
+    const tileSize = 40;
 
-  reset() {
-    this.grid = createEmptyGrid();
-    this.piece = randomPiece();
-    this.nextPiece = randomPiece();
-    this.score = 0;
-    this.lines = 0;
-    this.alive = true;
-    this.dropCounter = 0;
-    this.lastTime = 0;
-    this.nextRiseScore = 500;
-    this.attackCharge = 0;
-    this.flashMsg = '';
-    this.flashTimer = 0;
-    this.updateUI();
-    this.draw();
-  }
+    let playerSprite = null;
+    let currentLevel = 0;
+    let gameRunning = false;
+    let animId = null;
+    let keys = {};
 
-  getDropInterval() {
-    const level = Math.floor(this.lines / 5);
-    return Math.max(130, 800 - level * 65);
-  }
+    let player = { x: 50, y: 200, w: 34, h: 34, vx: 0, vy: 0, grounded: false };
+    let enemies = [];
+    let boss = null;
 
-  collide(piece = this.piece, offsetX = 0, offsetY = 0, testMatrix = null) {
-    const m = testMatrix || piece.matrix;
-
-    for (let r = 0; r < m.length; r++) {
-      for (let c = 0; c < m[r].length; c++) {
-        if (!m[r][c]) continue;
-
-        const nx = piece.x + c + offsetX;
-        const ny = piece.y + r + offsetY;
-
-        if (nx < 0 || nx >= COLS || ny >= ROWS) return true;
-        if (ny >= 0 && this.grid[ny][nx] !== 0) return true;
-      }
-    }
-
-    return false;
-  }
-
-  move(dir) {
-    if (!this.alive || !isRunning) return;
-
-    if (!this.collide(this.piece, dir, 0)) {
-      this.piece.x += dir;
-    }
-  }
-
-  rotate() {
-    if (!this.alive || !isRunning) return;
-
-    const rotated = rotateMatrix(this.piece.matrix);
-    const kicks = [0, -1, 1, -2, 2];
-
-    for (const k of kicks) {
-      if (!this.collide(this.piece, k, 0, rotated)) {
-        this.piece.x += k;
-        this.piece.matrix = rotated;
-        return;
-      }
-    }
-  }
-
-  softDrop() {
-    if (!this.alive || !isRunning) return;
-
-    if (!this.collide(this.piece, 0, 1)) {
-      this.piece.y++;
-      this.dropCounter = 0;
-    } else {
-      this.lockPiece();
-    }
-  }
-
-  hardDrop() {
-    if (!this.alive || !isRunning) return;
-
-    let dropped = 0;
-
-    while (!this.collide(this.piece, 0, 1)) {
-      this.piece.y++;
-      dropped++;
-    }
-
-    this.score += dropped * 2;
-    this.lockPiece();
-  }
-
-  addGarbageLines(count) {
-    if (!this.alive || count <= 0) return;
-
-    for (let i = 0; i < count; i++) {
-      if (this.grid[0].some(cell => cell !== 0)) {
-        this.alive = false;
-        break;
-      }
-
-      this.grid.shift();
-
-      const hole = Math.floor(Math.random() * COLS);
-      const garbageRow = Array.from(
-        { length: COLS },
-        (_, idx) => idx === hole ? 0 : 8
-      );
-
-      this.grid.push(garbageRow);
-    }
-
-    while (this.alive && this.collide(this.piece, 0, 0)) {
-      this.piece.y--;
-
-      if (this.piece.y < -2) {
-        this.alive = false;
-        break;
-      }
-    }
-
-    this.triggerFlash(`+${count} 層高度！`);
-    this.updateUI();
-
-    if (!this.alive) checkGameEnd();
-  }
-
-  triggerFlash(text) {
-    this.flashMsg = text;
-    this.flashTimer = 90;
-  }
-
-  lockPiece() {
-    const m = this.piece.matrix;
-
-    for (let r = 0; r < m.length; r++) {
-      for (let c = 0; c < m[r].length; c++) {
-        if (!m[r][c]) continue;
-
-        const py = this.piece.y + r;
-        const px = this.piece.x + c;
-
-        if (py < 0) {
-          this.alive = false;
-          checkGameEnd();
-          return;
+    window.addEventListener('keydown', (e) => {
+        if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
+            e.preventDefault();
         }
-
-        this.grid[py][px] = m[r][c];
-      }
-    }
-
-    let cleared = 0;
-
-    for (let r = ROWS - 1; r >= 0; r--) {
-      if (this.grid[r].every(cell => cell !== 0)) {
-        this.grid.splice(r, 1);
-        this.grid.unshift(Array(COLS).fill(0));
-        cleared++;
-        r++;
-      }
-    }
-
-    if (cleared > 0) {
-      const scoreTable = [0, 100, 300, 500, 800];
-
-      this.score += scoreTable[cleared] || cleared * 200;
-      this.lines += cleared;
-
-      if (currentMode === 'single_rising') {
-        let riseLayers = 0;
-
-        while (this.score >= this.nextRiseScore) {
-          riseLayers++;
-          this.nextRiseScore += 500;
-        }
-
-        if (riseLayers > 0) {
-          this.addGarbageLines(riseLayers);
-        }
-
-        if (!this.alive) {
-          this.updateUI();
-          checkGameEnd();
-          return;
-        }
-      }
-
-      if (currentMode === 'versus_2p') {
-        this.attackCharge += cleared;
-
-        const sendLayers = Math.floor(this.attackCharge / 2);
-        this.attackCharge = this.attackCharge % 2;
-
-        if (sendLayers > 0) {
-          const opponent = players[this.index === 0 ? 1 : 0];
-
-          if (opponent && opponent.alive) {
-            this.triggerFlash(`攻擊對手 +${sendLayers} 層！`);
-            opponent.addGarbageLines(sendLayers);
-          }
-        }
-      }
-    }
-
-    this.piece = this.nextPiece;
-    this.nextPiece = randomPiece();
-
-    if (this.collide(this.piece, 0, 0)) {
-      this.alive = false;
-      checkGameEnd();
-    }
-
-    this.updateUI();
-  }
-    getGhostY() {
-    let ghostY = this.piece.y;
-
-    while (!this.collide(this.piece, 0, ghostY - this.piece.y + 1)) {
-      ghostY++;
-    }
-
-    return ghostY;
-  }
-
-  drawCell(ctx, x, y, colorId, size = BLOCK, isGhost = false) {
-    if (!colorId) return;
-
-    ctx.save();
-
-    if (isGhost) {
-      ctx.strokeStyle = COLORS[colorId];
-      ctx.lineWidth = 1.5;
-      ctx.globalAlpha = 0.35;
-      ctx.strokeRect(x * size + 2, y * size + 2, size - 4, size - 4);
-    } else {
-      ctx.fillStyle = COLORS[colorId];
-      ctx.fillRect(x * size + 1, y * size + 1, size - 2, size - 2);
-      ctx.fillStyle = 'rgba(255,255,255,0.18)';
-      ctx.fillRect(x * size + 1, y * size + 1, size - 2, 4);
-    }
-
-    ctx.restore();
-  }
-
-  draw() {
-    const ctx = this.ctx;
-    ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-
-    ctx.strokeStyle = '#1e293b';
-    ctx.lineWidth = 0.5;
-
-    for (let r = 0; r <= ROWS; r++) {
-      ctx.beginPath();
-      ctx.moveTo(0, r * BLOCK);
-      ctx.lineTo(COLS * BLOCK, r * BLOCK);
-      ctx.stroke();
-    }
-
-    for (let c = 0; c <= COLS; c++) {
-      ctx.beginPath();
-      ctx.moveTo(c * BLOCK, 0);
-      ctx.lineTo(c * BLOCK, ROWS * BLOCK);
-      ctx.stroke();
-    }
-
-    for (let r = 0; r < ROWS; r++) {
-      for (let c = 0; c < COLS; c++) {
-        this.drawCell(ctx, c, r, this.grid[r][c]);
-      }
-    }
-
-    if (this.alive && this.piece) {
-      const gy = this.getGhostY();
-      const m = this.piece.matrix;
-
-      for (let r = 0; r < m.length; r++) {
-        for (let c = 0; c < m[r].length; c++) {
-          if (m[r][c]) {
-            this.drawCell(ctx, this.piece.x + c, gy + r, m[r][c], BLOCK, true);
-          }
-        }
-      }
-
-      for (let r = 0; r < m.length; r++) {
-        for (let c = 0; c < m[r].length; c++) {
-          if (m[r][c]) {
-            this.drawCell(ctx, this.piece.x + c, this.piece.y + r, m[r][c]);
-          }
-        }
-      }
-    }
-
-    const nctx = this.nextCtx;
-    nctx.clearRect(0, 0, this.nextCanvas.width, this.nextCanvas.height);
-
-    if (this.nextPiece) {
-      const nm = this.nextPiece.matrix;
-      const cell = 16;
-
-      const offsetX = (this.nextCanvas.width - nm[0].length * cell) / 2 / cell;
-      const offsetY = (this.nextCanvas.height - nm.length * cell) / 2 / cell;
-
-      for (let r = 0; r < nm.length; r++) {
-        for (let c = 0; c < nm[r].length; c++) {
-          if (nm[r][c]) {
-            this.drawCell(nctx, offsetX + c, offsetY + r, nm[r][c], cell);
-          }
-        }
-      }
-    }
-
-    const statusEl = document.getElementById(
-      this.index === 0 ? 'statusP1' : 'statusP2'
-    );
-
-    if (this.flashTimer > 0) {
-      statusEl.textContent = this.flashMsg;
-      this.flashTimer--;
-    } else {
-      statusEl.textContent = this.alive ? '' : '已淘汰';
-    }
-  }
-
-  updateUI() {
-    const idx = this.index + 1;
-
-    document.getElementById(`score${idx}`).textContent = this.score;
-    document.getElementById(`lines${idx}`).textContent = this.lines;
-
-    if (idx === 1) {
-      const extraEl = document.getElementById('extraVal1');
-
-      if (currentMode === 'single_classic') {
-        extraEl.textContent = 'Lv.' + (Math.floor(this.lines / 5) + 1);
-      } else if (currentMode === 'single_rising') {
-        extraEl.textContent = Math.max(0, this.nextRiseScore - this.score) + ' 分';
-      } else {
-        extraEl.textContent = '-';
-      }
-    } else {
-      document.getElementById('extraVal2').textContent =
-        this.attackCharge + ' / 2';
-    }
-  }
-}
-
-const players = [
-  new TetrisPlayer(0, 'board1', 'next1'),
-  new TetrisPlayer(1, 'board2', 'next2')
-];
-
-function applyModeUI(mode) {
-  currentMode = mode;
-
-  document.querySelectorAll('.mode-btn').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.mode === mode);
-  });
-
-  document.getElementById('ruleBanner').textContent = MODE_INFO[mode].banner;
-  document.getElementById('extraLabel1').textContent = MODE_INFO[mode].extraLabel;
-
-  const is2P = mode === 'versus_2p';
-
-  document.getElementById('cardP2').style.display = is2P ? 'flex' : 'none';
-
-  document.getElementById('titleP1').textContent =
-    is2P ? '玩家 1（1P）' : '單人挑戰';
-
-  document.getElementById('hintP1').textContent = is2P
-    ? '鍵盤：A / D 移動・W 旋轉・S 加速・Space 落底'
-    : '鍵盤：← → 或 A D 移動・↑ 或 W 旋轉・↓ 或 S 加速・Space 落底';
-
-  stopGame();
-  players[0].reset();
-  players[1].reset();
-}
-
-function startGame() {
-  stopGame();
-
-  document.getElementById('gameOverModal').classList.remove('show');
-
-  players[0].reset();
-  players[1].reset();
-
-  isRunning = true;
-  let lastTime = performance.now();
-
-  function loop(now) {
-    if (!isRunning) return;
-
-    const delta = now - lastTime;
-    lastTime = now;
-
-    const activeCount = currentMode === 'versus_2p' ? 2 : 1;
-
-    for (let i = 0; i < activeCount; i++) {
-      const p = players[i];
-
-      if (!p.alive) continue;
-
-      p.dropCounter += delta;
-
-      if (p.dropCounter >= p.getDropInterval()) {
-        p.softDrop();
-        p.dropCounter = 0;
-      }
-
-      p.draw();
-    }
-
-    animId = requestAnimationFrame(loop);
-  }
-
-  animId = requestAnimationFrame(loop);
-}
-
-function stopGame() {
-  isRunning = false;
-
-  if (animId) {
-    cancelAnimationFrame(animId);
-    animId = null;
-  }
-}
-
-function checkGameEnd() {
-  const modal = document.getElementById('gameOverModal');
-  const title = document.getElementById('modalTitle');
-  const desc = document.getElementById('modalDesc');
-
-  if (currentMode !== 'versus_2p') {
-    if (!players[0].alive) {
-      stopGame();
-      players[0].draw();
-
-      title.textContent = '挑戰結束！';
-
-      desc.textContent =
-  模式：${currentMode === 'single_rising' ? '單人高壓上升' : '單人經典'}\n +
-  `最終分數：${players[0].score} 分｜消除行數：${players[0].lines} 行`;
-
-      modal.classList.add('show');
-    }
-  } else {
-    if (!players[0].alive || !players[1].alive) {
-      stopGame();
-
-      players[0].draw();
-      players[1].draw();
-
-      const winner = players[0].alive
-        ? '玩家 1（1P）獲勝！'
-        : '玩家 2（2P）獲勝！';
-
-      title.textContent = winner;
-
-      desc.textContent =
-        1P 分數：${players[0].score}（消 ${players[0].lines} 行）｜ +
-        `2P 分數：${players[1].score}（消 ${players[1].lines} 行）`;
-
-      modal.classList.add('show');
-    }
-  }
-}
-
-document.querySelectorAll('.mode-btn').forEach(btn => {
-  btn.addEventListener('click', () => applyModeUI(btn.dataset.mode));
-});
-
-document.getElementById('startBtn').addEventListener('click', startGame);
-document.getElementById('modalRestartBtn').addEventListener('click', startGame);
-
-document.addEventListener('keydown', (e) => {
-  if (!isRunning) return;
-
-  const k = e.key.toLowerCase();
-
-  if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) {
-    e.preventDefault();
-  }
-
-  if (currentMode !== 'versus_2p') {
-    const p1 = players[0];
-
-    if (k === 'a' || k === 'arrowleft') p1.move(-1);
-    else if (k === 'd' || k === 'arrowright') p1.move(1);
-    else if (k === 's' || k === 'arrowdown') p1.softDrop();
-    else if (k === 'w' || k === 'arrowup') p1.rotate();
-    else if (k === ' ') p1.hardDrop();
-
-    p1.draw();
-  } else {
-    const p1 = players[0];
-    const p2 = players[1];
-
-    if (k === 'a') p1.move(-1);
-    else if (k === 'd') p1.move(1);
-    else if (k === 's') p1.softDrop();
-    else if (k === 'w') p1.rotate();
-    else if (k === ' ') p1.hardDrop();
-
-    if (k === 'arrowleft') p2.move(-1);
-    else if (k === 'arrowright') p2.move(1);
-    else if (k === 'arrowdown') p2.softDrop();
-    else if (k === 'arrowup') p2.rotate();
-    else if (k === 'enter') p2.hardDrop();
-
-    p1.draw();
-    p2.draw();
-  }
-});
-
-document.querySelectorAll('.touch-controls').forEach(group => {
-  const playerIdx = Number(group.dataset.player);
-
-  group.querySelectorAll('.t-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      if (!isRunning) return;
-
-      const p = players[playerIdx];
-      const act = btn.dataset.act;
-
-      if (act === 'left') p.move(-1);
-      else if (act === 'right') p.move(1);
-      else if (act === 'down') p.softDrop();
-      else if (act === 'rotate') p.rotate();
-      else if (act === 'drop') p.hardDrop();
-
-      p.draw();
+        keys[e.code] = true;
     });
-  });
-});
+    window.addEventListener('keyup', (e) => {
+        keys[e.code] = false;
+    });
+    window.addEventListener('blur', () => {
+        keys = {};
+    });
 
-applyModeUI('single_classic');
+    function createPlayerSprite() {
+        const tempCanvas = document.createElement('canvas');
+        tempCanvas.width = 16;
+        tempCanvas.height = 16;
+        const tCtx = tempCanvas.getContext('2d');
+        let hasPixel = false;
 
+        document.querySelectorAll('.pixel').forEach((p, i) => {
+            if (p.style.backgroundColor) {
+                hasPixel = true;
+                tCtx.fillStyle = p.style.backgroundColor;
+                tCtx.fillRect(i % 16, Math.floor(i / 16), 1, 1);
+            }
+        });
+
+        if (!hasPixel) {
+            tCtx.fillStyle = '#e74c3c';
+            tCtx.fillRect(2, 2, 12, 12);
+        }
+        return tempCanvas;
+    }
+
+    function loadLevel(lvlIndex) {
+        currentLevel = lvlIndex;
+        levelSelect.value = currentLevel;
+        player.x = 50;
+        player.y = 220;
+        player.vx = 0;
+        player.vy = 0;
+        enemies = [];
+        boss = null;
+        document.getElementById('boss-hp-box').style.display = 'none';
+
+        const map = levels[currentLevel];
+        for (let r = 0; r < map.length; r++) {
+            for (let c = 0; c < map[r].length; c++) {
+                const tile = map[r][c];
+                if (tile === '3') {
+                    enemies.push({ x: c * tileSize, y: r * tileSize + 8, w: 32, h: 32, dir: -1 });
+                } else if (tile === '8') {
+                    boss = { x: c * tileSize, y: r * tileSize - 25, w: 65, h: 65, hp: 5, dir: -1, invuln: 0 };
+                    document.getElementById('boss-hp-box').style.display = 'inline';
+                    document.getElementById('boss-hp').textContent = boss.hp;
+                }
+            }
+        }
+    }
+
+    function checkCollide(a, b) {
+        return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+    }
+
+    function update() {
+        if (!gameRunning) return;
+
+        if (keys['ArrowLeft']) player.vx = -4.5;
+        else if (keys['ArrowRight']) player.vx = 4.5;
+        else player.vx = 0;
+
+        if ((keys['Space'] || keys['ArrowUp']) && player.grounded) {
+            player.vy = -13;
+            player.grounded = false;
+        }
+
+        player.vy += 0.65;
+        player.x += player.vx;
+        
+        if (player.x < 0) player.x = 0;
+        if (player.x + player.w > canvas.width) player.x = canvas.width - player.w;
+
+        const map = levels[currentLevel];
+
+        // X軸碰撞
+        for (let r = 0; r < map.length; r++) {
+            for (let c = 0; c < map[r].length; c++) {
+                if (map[r][c] === '1') {
+                    let block = { x: c * tileSize, y: r * tileSize, w: tileSize, h: tileSize };
+                    if (checkCollide(player, block)) {
+                        if (player.vx > 0) player.x = block.x - player.w;
+                        if (player.vx < 0) player.x = block.x + block.w;
+                    }
+                }
+            }
+        }
+
+        // Y軸碰撞
+        player.y += player.vy;
+        player.grounded = false;
+
+        for (let r = 0; r < map.length; r++) {
+            for (let c = 0; c < map[r].length; c++) {
+                let cell = map[r][c];
+                let block = { x: c * tileSize, y: r * tileSize, w: tileSize, h: tileSize };
+
+                if (cell === '1' && checkCollide(player, block)) {
+                    if (player.vy > 0) {
+                        player.y = block.y - player.h;
+                        player.vy = 0;
+                        player.grounded = true;
+                    } else if (player.vy < 0) {
+                        player.y = block.y + block.h;
+                        player.vy = 0;
+                    }
+                } else if (cell === '2' && checkCollide(player, { x: block.x + 8, y: block.y + 15, w: 24, h: 25 })) {
+                    loadLevel(currentLevel);
+                    animId = requestAnimationFrame(update);
+                    return;
+                } else if (cell === '9' && checkCollide(player, block)) {
+                    if (currentLevel + 1 < levels.length) {
+                        loadLevel(currentLevel + 1);
+                        animId = requestAnimationFrame(update);
+                        return;
+                    }
+                }
+            }
+        }
+
+        if (player.y > canvas.height) {
+            loadLevel(currentLevel);
+            animId = requestAnimationFrame(update);
+            return;
+        }
+
+        // 小怪物
+        for (let i = enemies.length - 1; i >= 0; i--) {
+            let e = enemies[i];
+            e.x += e.dir * 2;
+            if (e.x < 10 || e.x > canvas.width - 40) e.dir *= -1;
+
+            if (checkCollide(player, e)) {
+                if (player.vy > 0 && player.y + player.h - player.vy <= e.y + 15) {
+                    enemies.splice(i, 1);
+                    player.vy = -9;
+                } else {
+                    loadLevel(currentLevel);
+                    animId = requestAnimationFrame(update);
+                    return;
+                }
+            }
+        }
+
+        // 大魔王
+        if (boss) {
+            boss.x += boss.dir * 3;
+            if (boss.x < 40 || boss.x > canvas.width - boss.w - 40) boss.dir *= -1;
+            if (boss.invuln > 0) boss.invuln--;
+
+            if (checkCollide(player, boss)) {
+                if (player.vy > 0 && player.y + player.h - player.vy <= boss.y + 20) {
+                    if (boss.invuln === 0) {
+                        boss.hp--;
+                        boss.invuln = 30;
+                        document.getElementById('boss-hp').textContent = boss.hp;
+                    }
+                    player.vy = -11;
+                    if (boss.hp <= 0) {
+                        gameRunning = false;
+                        draw();
+                        document.getElementById('status-msg').textContent = "🎉 恭喜全破關卡！";
+                        setTimeout(() => alert("🏆 太神啦！你打敗大魔王全破 10 關了！"), 100);
+                        return;
+                    }
+                } else if (boss.invuln === 0) {
+                    loadLevel(currentLevel);
+                    animId = requestAnimationFrame(update);
+                    return;
+                }
+            }
+        }
+
+        draw();
+        animId = requestAnimationFrame(update);
+    }
+
+    function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.imageSmoothingEnabled = false;
+
+        const map = levels[currentLevel];
+        for (let r = 0; r < map.length; r++) {
+            for (let c = 0; c < map[r].length; c++) {
+                let x = c * tileSize;
+                let y = r * tileSize;
+                if (map[r][c] === '1') {
+                    ctx.fillStyle = '#e67e22';
+                    ctx.fillRect(x, y, tileSize, tileSize);
+                    ctx.strokeStyle = '#d35400';
+                    ctx.strokeRect(x, y, tileSize, tileSize);
+                } else if (map[r][c] === '2') {
+                    ctx.fillStyle = '#ecf0f1';
+                    ctx.beginPath();
+                    ctx.moveTo(x, y + tileSize);
+                    ctx.lineTo(x + tileSize / 2, y + 10);
+                    ctx.lineTo(x + tileSize, y + tileSize);
+                    ctx.fill();
+                } else if (map[r][c] === '9') {
+                    ctx.fillStyle = '#2ed573';
+                    ctx.fillRect(x + 16, y, 5, tileSize);
+                    ctx.fillRect(x + 21, y + 2, 16, 14);
+                }
+            }
+        }
+
+        ctx.fillStyle = '#8e44ad';
+        enemies.forEach(e => ctx.fillRect(e.x, e.y, e.w, e.h));
+
+        if (boss) {
+            ctx.fillStyle = boss.invuln % 4 > 1 ? '#ffffff' : '#c0392b';
+            ctx.fillRect(boss.x, boss.y, boss.w, boss.h);
+            ctx.fillStyle = '#f1c40f';
+            ctx.fillRect(boss.x + 12, boss.y + 16, 10, 10);
+            ctx.fillRect(boss.x + 42, boss.y + 16, 10, 10);
+        }
+
+        if (playerSprite) {
+            ctx.drawImage(playerSprite, player.x, player.y, player.w, player.h);
+        }
+    }
+
+    document.getElementById('start-btn').onclick = () => {
+        playerSprite = createPlayerSprite();
+        document.getElementById('status-msg').textContent = "冒險中！";
+        document.activeElement.blur();
+        if (animId) cancelAnimationFrame(animId);
+        loadLevel(parseInt(levelSelect.value));
+        gameRunning = true;
+        update();
+    };
+
+    levelSelect.onchange = () => {
+        document.activeElement.blur();
+        if (!playerSprite) playerSprite = createPlayerSprite();
+        if (animId) cancelAnimationFrame(animId);
+        loadLevel(parseInt(levelSelect.value));
+        gameRunning = true;
+        update();
+    };
 </script>
+
 </body>
 </html>
